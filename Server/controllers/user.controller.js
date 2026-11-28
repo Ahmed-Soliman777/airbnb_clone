@@ -1,39 +1,23 @@
 const User = require("../models/User.model.js");
 const { isOwnedCloudinaryImage } = require('../config/cloudinary.js');
 
-exports.becomeHost = async (req, res) => {
-  try {
-    const userId = req.user._id;
-    if (!userId) return res.status(401).json({ message: 'Unauthorized' });
-
-    const user = await User.findById(userId);
-    if (!user) return res.status(404).json({ message: 'User not found' });
-
-    if (user.role !== 'guest') {
-      return res.status(400).json({ message: 'Only guests can become hosts' });
-    }
-
-    user.role = 'host';
-    await user.save();
-
-    res.json({ message: 'User role updated to host successfully', role: user.role });
-  } catch (err) {
-    res.status(500).json({ message: err.message });
-  }
-};
 // (admin فقط)
 exports.getAllUsers = async (req, res) => {
   try {
     const users = await User.find().select('name firstName lastName  email role _id');
-    res.json(users);
+    res.status(200).json(users);
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: 'Unable to retrieve users.' });
   }
 };
 
 
 exports.updateUser = async (req, res) => {
   try {
+    if (req.user.role !== 'admin' && req.user._id.toString() !== req.params.id) {
+      return res.status(403).json({ message: 'You can only update your own account.' });
+    }
+
     const { firstName, lastName, email, phone, password } = req.body;
 
     const user = await User.findById(req.params.id);
@@ -43,12 +27,10 @@ exports.updateUser = async (req, res) => {
       if (email !== user.email) {
         const emailExists = await User.findOne({ email });
         if (emailExists) {
-          return res.status(400).json({ message: 'Email already in use' });
+          return res.status(409).json({ message: 'Email is already in use.' });
         }
         user.email = email;
       }
-    } else {
-      user.email = user.email;
     }
 
     user.firstName = firstName || user.firstName;
@@ -57,15 +39,14 @@ exports.updateUser = async (req, res) => {
 
     if (password) {
       user.password = password;
-    } else {
-      user.password = user.password;
     }
 
     await user.save();
 
-    res.json({ message: 'User updated successfully', user });
+    res.status(200).json({ message: 'User updated successfully.' });
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    const statusCode = err.name === 'ValidationError' || err.name === 'CastError' ? 400 : 500;
+    res.status(statusCode).json({ message: 'Unable to update the user with the provided details.' });
   }
 };
 
@@ -73,11 +54,15 @@ exports.updateUser = async (req, res) => {
 // delete
 exports.deleteUser = async (req, res) => {
   try {
+    if (req.user.role !== 'admin' && req.user._id.toString() !== req.params.id) {
+      return res.status(403).json({ message: 'You can only delete your own account.' });
+    }
+
     const user = await User.findByIdAndDelete(req.params.id);
     if (!user) return res.status(404).json({ message: 'User not found' });
-    res.json({ message: 'User deleted successfully' });
+    res.status(200).json({ message: 'User and related account data deleted successfully.' });
   } catch (err) {
-    res.status(400).json({ message: err.message });
+    res.status(500).json({ message: 'Unable to delete the user account right now.' });
   }
 };
 
@@ -104,14 +89,17 @@ exports.getProfile = async (req, res) => {
       });
 
     if (!userProfile) {
-      return res.status(404).json({ message: "Profile data not found" });
+      return res.status(404).json({ message: "Profile not found." });
     }
 
-    return res.status(200).json(userProfile);
+    return res.status(200).json({
+      ...userProfile.toObject(),
+      message: "Profile retrieved successfully."
+    });
 
   } catch (error) {
     console.error("Error fetching profile:", error);
-    return res.status(500).json({ message: "Server error while fetching profile" });
+    return res.status(500).json({ message: "Unable to retrieve your profile." });
   }
 };
 
@@ -160,12 +148,20 @@ exports.updateProfile = async (req, res) => {
       { new: true, runValidators: true }
     ).select(FIELDS_TO_RETURN);
 
-    res.status(200).json(updatedUser);
+    if (!updatedUser) {
+      return res.status(404).json({ message: 'User not found.' });
+    }
+
+    res.status(200).json({
+      ...updatedUser.toObject(),
+      message: 'Profile updated successfully.'
+    });
   } catch (error) {
     if (error.code === 11000 && error.keyPattern?.email) {
       return res.status(409).json({ message: 'Email is already in use.' });
     }
-    res.status(400).json({ message: error.message || 'Failed to update profile.' });
+    const statusCode = error.name === 'ValidationError' || error.name === 'CastError' ? 400 : 500;
+    res.status(statusCode).json({ message: 'Unable to update your profile. Check the provided details.' });
   }
 };
 

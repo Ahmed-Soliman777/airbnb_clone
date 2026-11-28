@@ -65,12 +65,15 @@ const createService = async (req, res) => {
 
     res.status(201).json({
       success: true,
+      message: 'Service created successfully.',
       data: service
     });
   } catch (error) {
-    res.status(error.statusCode || 400).json({
+    const statusCode = error.statusCode ||
+      (['ValidationError', 'CastError', 'SyntaxError'].includes(error.name) ? 400 : 500);
+    res.status(statusCode).json({
       success: false,
-      message: error.message
+      message: 'Unable to create the service. Check the provided details.'
     });
   }
 };
@@ -91,10 +94,24 @@ const getServices = async (req, res) => {
     // Handle Price Range
     if (priceRange) {
       try {
-        const [min, max] = JSON.parse(priceRange);
-        query.hourlyRate = { $gte: Number(min), $lte: Number(max) };
+        const range = JSON.parse(priceRange);
+        if (
+          !Array.isArray(range) ||
+          range.length !== 2 ||
+          range.some((value) => !Number.isFinite(Number(value))) ||
+          Number(range[0]) > Number(range[1])
+        ) {
+          return res.status(400).json({
+            success: false,
+            message: 'Price range must be a valid pair of numbers.'
+          });
+        }
+        query.hourlyRate = { $gte: Number(range[0]), $lte: Number(range[1]) };
       } catch (error) {
-        console.error('Error parsing priceRange:', error);
+        return res.status(400).json({
+          success: false,
+          message: 'Price range must be a valid pair of numbers.'
+        });
       }
     }
 
@@ -102,11 +119,20 @@ const getServices = async (req, res) => {
     if (categories) {
       try {
         const cats = JSON.parse(categories);
+        if (!Array.isArray(cats)) {
+          return res.status(400).json({
+            success: false,
+            message: 'Categories must be a valid list.'
+          });
+        }
         if (cats.length > 0) {
           query.serviceCategory = { $in: cats };
         }
       } catch (error) {
-        console.error('Error parsing categories:', error);
+        return res.status(400).json({
+          success: false,
+          message: 'Categories must be a valid list.'
+        });
       }
     } else if (serviceCategory) {
       query.serviceCategory = serviceCategory;
@@ -122,6 +148,7 @@ const getServices = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: 'Services retrieved successfully.',
       count: services.length,
       total,
       totalPages: Math.ceil(total / limit),
@@ -131,7 +158,7 @@ const getServices = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: 'Unable to retrieve services.'
     });
   }
 };
@@ -153,12 +180,13 @@ const getService = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: 'Service retrieved successfully.',
       data: service
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: 'Unable to retrieve the service.'
     });
   }
 };
@@ -274,12 +302,15 @@ const updateService = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: 'Service updated successfully.',
       data: service
     });
   } catch (error) {
-    res.status(400).json({
+    const statusCode = error.statusCode ||
+      (error.name === 'ValidationError' || error.name === 'CastError' || error instanceof SyntaxError ? 400 : 500);
+    res.status(statusCode).json({
       success: false,
-      message: error.message
+      message: 'Unable to update the service. Check the provided details.'
     });
   }
 };
@@ -314,12 +345,12 @@ const deleteService = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: 'Service deleted successfully'
+      message: 'Service deleted successfully.'
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: 'Unable to delete the service.'
     });
   }
 };
@@ -334,13 +365,14 @@ const getHostServices = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: 'Your services were retrieved successfully.',
       count: services.length,
       data: services
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message
+      message: 'Unable to retrieve your services.'
     });
   }
 };
@@ -400,9 +432,13 @@ const getServiceStats = async (req, res) => {
       lastMonthDeleted
     };
 
-    res.status(200).json({ success: true, data: stats });
+    res.status(200).json({
+      success: true,
+      message: 'Service statistics retrieved successfully.',
+      data: stats
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: 'Unable to retrieve service statistics.' });
   }
 };
 

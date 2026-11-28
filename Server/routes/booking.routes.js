@@ -123,7 +123,7 @@ router.get("/booking/user", authMiddleware, getBookingsForUser);
 router.get(
   "/booking/:id",
   authMiddleware,
-  authorization("guest", "host", "admin"),
+  authorization("guest", "admin"),
   getBookingById
 );
 

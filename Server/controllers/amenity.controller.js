@@ -14,10 +14,10 @@ exports.createAmenity = async (req, res) => {
 
     res
       .status(201)
-      .json({ message: "Amenity created successfully", data: newAmenity });
+      .json({ message: "Amenity created successfully.", data: newAmenity });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({ message: "Unable to create the amenity." });
   }
 };
 
@@ -25,10 +25,10 @@ exports.createAmenity = async (req, res) => {
 exports.getAmenities = async (req, res) => {
   try {
     const amenities = await Amenities.find();
-    res.status(200).json({ data: amenities });
+    res.status(200).json({ message: "Amenities retrieved successfully.", data: amenities });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({ message: "Unable to retrieve amenities." });
   }
 };
 
@@ -44,10 +44,10 @@ exports.updateAmenity = async (req, res) => {
     if (!updatedAmenity)
       return res.status(404).json({ message: "Amenity not found" });
 
-    res.status(200).json({ message: "Amenity updated", data: updatedAmenity });
+    res.status(200).json({ message: "Amenity updated successfully.", data: updatedAmenity });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({ message: "Unable to update the amenity." });
   }
 };
 
@@ -60,9 +60,9 @@ exports.deleteAmenity = async (req, res) => {
     if (!deletedAmenity)
       return res.status(404).json({ message: "Amenity not found" });
 
-    res.status(200).json({ message: "Amenity deleted" });
+    res.status(200).json({ message: "Amenity deleted successfully." });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: "Server error", error: error.message });
+    res.status(500).json({ message: "Unable to delete the amenity." });
   }
 };

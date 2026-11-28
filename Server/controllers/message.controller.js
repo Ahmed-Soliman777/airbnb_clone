@@ -15,13 +15,14 @@ const getConversations = async (req, res) => {
 
         res.status(200).json({
             success: true,
+            message: 'Conversations retrieved successfully.',
             data: conversations
         });
     } catch (error) {
         console.error('Get conversations error:', error);
         res.status(500).json({
             success: false,
-            message: error.message || 'Failed to get conversations'
+            message: 'Unable to retrieve conversations.'
         });
     }
 };
@@ -64,13 +65,14 @@ const getMessages = async (req, res) => {
 
         res.status(200).json({
             success: true,
+            message: 'Messages retrieved successfully.',
             data: messages.reverse()
         });
     } catch (error) {
         console.error('Get messages error:', error);
         res.status(500).json({
             success: false,
-            message: error.message || 'Failed to get messages'
+            message: 'Unable to retrieve messages.'
         });
     }
 };
@@ -136,6 +138,7 @@ const sendMessage = async (req, res) => {
 
         res.status(201).json({
             success: true,
+            message: 'Message sent successfully.',
             data: {
                 message: populatedMessage,
                 conversationId: conversation._id
@@ -145,7 +148,7 @@ const sendMessage = async (req, res) => {
         console.error('Send message error:', error);
         res.status(500).json({
             success: false,
-            message: error.message || 'Failed to send message'
+            message: 'Unable to send the message.'
         });
     }
 };
@@ -180,13 +183,14 @@ const getOrCreateConversation = async (req, res) => {
 
         res.status(200).json({
             success: true,
+            message: 'Conversation retrieved successfully.',
             data: conversation
         });
     } catch (error) {
         console.error('Get or create conversation error:', error);
         res.status(500).json({
             success: false,
-            message: error.message || 'Failed to get or create conversation'
+            message: 'Unable to retrieve the conversation.'
         });
     }
 };
@@ -207,13 +211,14 @@ const getUnreadCount = async (req, res) => {
 
         res.status(200).json({
             success: true,
+            message: 'Unread message count retrieved successfully.',
             data: { unreadCount }
         });
     } catch (error) {
         console.error('Get unread count error:', error);
         res.status(500).json({
             success: false,
-            message: error.message || 'Failed to get unread count'
+            message: 'Unable to retrieve unread message count.'
         });
     }
 };

@@ -46,7 +46,7 @@ route.post("/transactions", token, paymentCtrl.handleCreateTransactions);
  * @swagger
  * /transactions:
  *   get:
- *     summary: Get all transaction profiles (host/admin)
+ *     summary: Get all transaction profiles (guest/admin)
  *     tags: [Payments]
  *     security:
  *       - bearerAuth: []
@@ -59,7 +59,7 @@ route.post("/transactions", token, paymentCtrl.handleCreateTransactions);
 route.get(
   "/transactions",
   token,
-  paymentAuthentication(["host", "admin"]),
+  paymentAuthentication(["guest", "admin"]),
   paymentCtrl.handleGetTransactions
 );
 
@@ -185,7 +185,7 @@ route.get("/cancel", (req, res) => {
 route.get(
   "/payment/host",
   token,
-  paymentAuthentication(["host", "admin"]),
+  paymentAuthentication(["guest", "admin"]),
   paymentCtrl.getHostPayments
 );
 

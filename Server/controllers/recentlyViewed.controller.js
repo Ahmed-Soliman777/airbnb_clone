@@ -37,8 +37,8 @@ const addRecentlyViewed = async (req, res) => {
       existing.viewedAt = new Date();
       await existing.save();
       await syncUserRecentlyViewed(userId);
-      return res.json({
-        message: "Recently viewed updated",
+      return res.status(200).json({
+        message: "Recently viewed history updated successfully.",
         recentlyViewed: existing,
       });
     }
@@ -63,12 +63,12 @@ const addRecentlyViewed = async (req, res) => {
     await syncUserRecentlyViewed(userId);
 
     return res.status(201).json({
-      message: "Added to recently viewed",
+      message: "Listing added to recently viewed successfully.",
       recentlyViewed: newView,
     });
   } catch (err) {
     console.error("Add recently viewed error:", err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Unable to update recently viewed history." });
   }
 };
 
@@ -89,12 +89,13 @@ const getRecentlyViewed = async (req, res) => {
     // Filter out any entries where listing might have been deleted
     const validViews = recentlyViewed.filter((view) => view.listing);
 
-    res.json({
+    res.status(200).json({
+      message: "Recently viewed listings retrieved successfully.",
       recentlyViewed: validViews.map((view) => view.listing),
     });
   } catch (err) {
     console.error("Get recently viewed error:", err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Unable to retrieve recently viewed listings." });
   }
 };
 
@@ -106,10 +107,10 @@ const clearRecentlyViewed = async (req, res) => {
     await RecentlyViewed.deleteMany({ user: userId });
     await User.updateOne({ _id: userId }, { $set: { recentlyViewed: [] } });
 
-    res.json({ message: "Recently viewed history cleared" });
+    res.status(200).json({ message: "Recently viewed history cleared successfully." });
   } catch (err) {
     console.error("Clear recently viewed error:", err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Unable to clear recently viewed history." });
   }
 };
 

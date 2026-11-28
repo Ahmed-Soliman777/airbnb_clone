@@ -56,11 +56,10 @@ const userSchema = new mongoose.Schema({
 
   resetPasswordCode: { type: String, select: false },
   resetPasswordExpire: { type: Date },
-  resetPasswordVerified: { type: Boolean, default: false },
 
-  role: { type: String, enum: ['guest', 'host', 'admin'], default: 'guest' },
+  role: { type: String, enum: ['guest', 'admin'], default: 'guest' },
 
-  passwordHash: { type: String, required: true },
+  passwordHash: { type: String, required: true, select: false },
   interests: [{ type: String }],
   aboutMe: { type: String, trim: true, maxlength: 1000 },
   location: {
@@ -96,15 +95,6 @@ userSchema.virtual('password')
 
 
 
-userSchema.path('reviews').validate(function (v) {
-  if (Array.isArray(v) && v.length > 0) {
-    return this.role === 'host';
-  }
-  return true;
-}, 'Only users who role "host" can add reviews.');
-
-
-
 userSchema.pre('save', async function (next) {
   try {
     if (!this.isModified('passwordHash')) return next();
@@ -114,6 +104,147 @@ userSchema.pre('save', async function (next) {
     next();
   } catch (err) {
     next(err);
+  }
+});
+
+userSchema.pre('findOneAndDelete', async function () {
+  const user = await this.model.findOne(this.getFilter()).select('_id').lean();
+  if (!user) return;
+
+  const userId = user._id;
+  const Listing = require('./Listing.model');
+  const Service = require('./Service.model');
+  const Experience = require('./Experience.model');
+  const Booking = require('./Booking.model');
+  const Review = require('./Review.model');
+  const RecentlyViewed = require('./RecentlyViewed.model');
+  const WishlistCollection = require('./wishlist.model');
+  const Report = require('./Report.model');
+  const { Message, Conversation } = require('./message.model');
+  const UserRegisteration = require('./Payment.model');
+
+  const [listings, services, experiences, conversations, messages] = await Promise.all([
+    Listing.find({ hostId: userId }).select('_id').lean(),
+    Service.find({ host: userId }).select('_id').lean(),
+    Experience.find({ host: userId }).select('_id').lean(),
+    Conversation.find({ participants: userId }).select('_id').lean(),
+    Message.find({ sender: userId }).select('_id').lean()
+  ]);
+
+  const listingIds = listings.map(({ _id }) => _id);
+  const serviceIds = services.map(({ _id }) => _id);
+  const experienceIds = experiences.map(({ _id }) => _id);
+  const contentIds = [...listingIds, ...serviceIds, ...experienceIds];
+  const linkedContentConversations = contentIds.length
+    ? await Conversation.find({ listing: { $in: contentIds } }).select('_id').lean()
+    : [];
+  const contentConversationIds = linkedContentConversations.map(({ _id }) => _id);
+  const [bookings, reviews, recentlyViewed] = await Promise.all([
+    Booking.find({
+      $or: [
+        { user: userId },
+        { listing: { $in: listingIds } },
+        { service: { $in: serviceIds } },
+        { experience: { $in: experienceIds } }
+      ]
+    }).select('_id').lean(),
+    Review.find({
+      $or: [{ author: userId }, { listingId: { $in: listingIds } }]
+    }).select('_id').lean(),
+    RecentlyViewed.find({
+      $or: [{ user: userId }, { listing: { $in: listingIds } }]
+    }).select('_id').lean()
+  ]);
+
+  const bookingIds = bookings.map(({ _id }) => _id);
+  const reviewIds = reviews.map(({ _id }) => _id);
+  const recentlyViewedIds = recentlyViewed.map(({ _id }) => _id);
+  const conversationIds = [
+    ...new Set([
+      ...conversations.map(({ _id }) => _id.toString()),
+      ...contentConversationIds.map((_id) => _id.toString())
+    ])
+  ];
+  const messageConversationIds = conversations.map(({ _id }) => _id);
+  const messageIds = messages.map(({ _id }) => _id);
+
+  await Promise.all([
+    Booking.deleteMany({ _id: { $in: bookingIds } }),
+    Review.deleteMany({ _id: { $in: reviewIds } }),
+    RecentlyViewed.deleteMany({ _id: { $in: recentlyViewedIds } }),
+    WishlistCollection.deleteMany({ user: userId }),
+    listingIds.length
+      ? WishlistCollection.updateMany(
+          { listings: { $in: listingIds } },
+          { $pull: { listings: { $in: listingIds } } }
+        )
+      : Promise.resolve(),
+    Report.deleteMany({
+      $or: [
+        { reporterId: userId },
+        { reviewedBy: userId },
+        { listingId: { $in: listingIds } }
+      ]
+    }),
+    Message.updateMany(
+      { conversation: { $in: messageConversationIds }, readBy: userId },
+      { $pull: { readBy: userId } }
+    ),
+    messageIds.length
+      ? Conversation.updateMany(
+          { lastMessage: { $in: messageIds } },
+          { $unset: { lastMessage: 1 } }
+        )
+      : Promise.resolve(),
+    Message.deleteMany({ sender: userId }),
+    Conversation.updateMany(
+      { _id: { $in: conversationIds } },
+      { $pull: { participants: userId } }
+    ),
+    UserRegisteration.deleteMany({ User: userId }),
+    bookingIds.length
+      ? UserRegisteration.updateMany(
+          { transactions: { $in: bookingIds } },
+          { $pull: { transactions: { $in: bookingIds } } }
+        )
+      : Promise.resolve(),
+    listingIds.length ? Listing.deleteMany({ _id: { $in: listingIds } }) : Promise.resolve(),
+    serviceIds.length ? Service.deleteMany({ _id: { $in: serviceIds } }) : Promise.resolve(),
+    experienceIds.length ? Experience.deleteMany({ _id: { $in: experienceIds } }) : Promise.resolve(),
+    bookingIds.length || reviewIds.length || recentlyViewedIds.length ||
+    contentIds.length
+      ? this.model.updateMany(
+          { _id: { $ne: userId } },
+          {
+            $pull: {
+              bookings: { $in: bookingIds },
+              reviews: { $in: reviewIds },
+              recentlyViewed: { $in: recentlyViewedIds },
+              listings: { $in: listingIds },
+              favorites: { $in: listingIds },
+              services: { $in: serviceIds },
+              experiences: { $in: experienceIds }
+            }
+          }
+        )
+      : Promise.resolve()
+  ]);
+
+  const orphanedConversations = await Conversation.find({
+    _id: { $in: conversations.map(({ _id }) => _id) },
+    $expr: { $lt: [{ $size: '$participants' }, 2] }
+  }).distinct('_id');
+  const conversationsToDelete = [
+    ...new Set([
+      ...orphanedConversations.map((_id) => _id.toString()),
+      ...contentConversationIds.map((_id) => _id.toString())
+    ])
+  ];
+  if (conversationsToDelete.length) {
+    await Promise.all([
+      Message.deleteMany({ conversation: { $in: conversationsToDelete } }),
+      Conversation.deleteMany({ _id: { $in: conversationsToDelete } })
+    ]);
   }
 });
 

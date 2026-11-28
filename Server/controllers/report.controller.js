@@ -45,15 +45,14 @@ const createReport = async (req, res) => {
 
     res.status(201).json({
       success: true,
-      message: "Report submitted successfully",
+      message: "Report submitted successfully.",
       report,
     });
   } catch (error) {
     console.error("Error creating report:", error);
-    res.status(500).json({
+    res.status(error.name === "ValidationError" ? 400 : 500).json({
       success: false,
-      message: "Failed to submit report",
-      error: error.message,
+      message: "Unable to submit the report. Check the provided details.",
     });
   }
 };
@@ -69,14 +68,14 @@ const getUserReports = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: "Your reports were retrieved successfully.",
       reports,
     });
   } catch (error) {
     console.error("Error fetching user reports:", error);
     res.status(500).json({
       success: false,
-      message: "Failed to fetch reports",
-      error: error.message,
+      message: "Unable to retrieve your reports.",
     });
   }
 };
@@ -93,6 +92,7 @@ const getListingReports = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: "Listing reports retrieved successfully.",
       reports,
       totalReports: reports.length,
     });
@@ -100,8 +100,7 @@ const getListingReports = async (req, res) => {
     console.error("Error fetching listing reports:", error);
     res.status(500).json({
       success: false,
-      message: "Failed to fetch listing reports",
-      error: error.message,
+      message: "Unable to retrieve listing reports.",
     });
   }
 };
@@ -126,6 +125,7 @@ const getAllReports = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: "Reports retrieved successfully.",
       reports,
       pagination: {
         currentPage: parseInt(page),
@@ -138,8 +138,7 @@ const getAllReports = async (req, res) => {
     console.error("Error fetching all reports:", error);
     res.status(500).json({
       success: false,
-      message: "Failed to fetch reports",
-      error: error.message,
+      message: "Unable to retrieve reports.",
     });
   }
 };
@@ -174,15 +173,14 @@ const updateReportStatus = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "Report status updated successfully",
+      message: "Report status updated successfully.",
       report,
     });
   } catch (error) {
     console.error("Error updating report status:", error);
-    res.status(500).json({
+    res.status(error.name === "ValidationError" ? 400 : 500).json({
       success: false,
-      message: "Failed to update report status",
-      error: error.message,
+      message: "Unable to update the report. Check the provided details.",
     });
   }
 };
@@ -202,14 +200,13 @@ const deleteReport = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "Report deleted successfully",
+      message: "Report deleted successfully.",
     });
   } catch (error) {
     console.error("Error deleting report:", error);
     res.status(500).json({
       success: false,
-      message: "Failed to delete report",
-      error: error.message,
+      message: "Unable to delete the report.",
     });
   }
 };
@@ -267,6 +264,7 @@ const getReportStats = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: "Report statistics retrieved successfully.",
       stats: {
         total: totalReports,
         pending: pendingReports,
@@ -281,8 +279,7 @@ const getReportStats = async (req, res) => {
     console.error("Error fetching report stats:", error);
     res.status(500).json({
       success: false,
-      message: "Failed to fetch report statistics",
-      error: error.message,
+      message: "Unable to retrieve report statistics.",
     });
   }
 };

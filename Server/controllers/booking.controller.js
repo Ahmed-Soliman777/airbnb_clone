@@ -5,6 +5,11 @@ const Service = require("../models/Service.model.js");
 const Experience = require("../models/Experience.model.js");
 const { validateListingBooking } = require("../services/bookingValidation.js");
 
+const isItemOwner = (item, userId) => {
+  const ownerId = item?.hostId || item?.host;
+  return ownerId && ownerId.toString() === userId.toString();
+};
+
 // create booking
 const createBooking = async (req, res) => {
   try {
@@ -33,7 +38,7 @@ const createBooking = async (req, res) => {
       status: "pending",
     });
 
-    res.status(201).json({ success: true, data: booking });
+    res.status(201).json({ success: true, message: "Booking created successfully.", data: booking });
   } catch (error) {
     res.status(500).json({ message: "Unable to create the booking." });
   }
@@ -50,18 +55,17 @@ const getBookingById = async (req, res) => {
     if (!booking) return res.status(404).json({ message: "Booking not found" });
 
     // check authorization
-    if (
-      req.user.role === "guest" &&
-      booking.user._id.toString() !== req.user._id.toString()
-    ) {
+    const isBookingUser = booking.user._id.toString() === req.user._id.toString();
+    const isOwner = isItemOwner(booking.listing || booking.service || booking.experience, req.user._id);
+    if (req.user.role !== "admin" && !isBookingUser && !isOwner) {
       return res
         .status(403)
         .json({ message: "Not authorized to view this booking" });
     }
 
-    res.json({ success: true, data: booking });
+    res.status(200).json({ success: true, message: "Booking retrieved successfully.", data: booking });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to retrieve the booking." });
   }
 };
 
@@ -70,24 +74,15 @@ const getBookingsForUser = async (req, res) => {
   try {
     const userId = req.user._id;
 
-    // check authorization - allow users to view their own bookings, admins can view any
-    if (req.user._id.toString() !== userId.toString()) {
-      return res.status(403).json({
-        message:
-          "Not authorized to view other users' bookings from getBookingsForUser ",
-        userId,
-      });
-    }
-
     const bookings = await Booking.find({ user: userId })
       .sort({ createdAt: -1 })
       .populate("listing")
       .populate("service")
       .populate("experience");
 
-    res.json({ success: true, data: bookings });
+    res.status(200).json({ success: true, message: "Your bookings were retrieved successfully.", data: bookings });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to retrieve your bookings." });
   }
 };
 
@@ -100,11 +95,7 @@ const getBookingsForListing = async (req, res) => {
     if (!existingListing)
       return res.status(404).json({ message: "Listing not found" });
 
-    //check authorization
-    if (
-      req.user.role === "host" &&
-      existingListing.host.toString() !== req.user._id.toString()
-    ) {
+    if (req.user.role !== "admin" && existingListing.hostId.toString() !== req.user._id.toString()) {
       return res
         .status(403)
         .json({ message: "Not authorized to view bookings for this listing" });
@@ -113,9 +104,9 @@ const getBookingsForListing = async (req, res) => {
     const bookings = await Booking.find({ listing: listingId }).populate(
       "user"
     );
-    res.json({ success: true, data: bookings });
+    res.status(200).json({ success: true, message: "Listing bookings retrieved successfully.", data: bookings });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to retrieve the listing bookings." });
   }
 };
 
@@ -134,38 +125,22 @@ const updateBookingStatus = async (req, res) => {
     );
     if (!booking) return res.status(404).json({ message: "Booking not found" });
 
-    // Admin can update any booking
-    if (req.user.role === "admin") {
-      booking.status = status;
-      await booking.save();
-      return res.json({ success: true, data: booking });
+    const item = booking.listing || booking.service || booking.experience;
+    if (req.user.role !== "admin" && !isItemOwner(item, req.user._id)) {
+      return res.status(403).json({
+        message: "Only the published-content owner or an admin can update this booking."
+      });
     }
 
-    // For hosts, check authorization
-    if (req.user.role === "host") {
-      // Determine the item (listing, service, or experience)
-      const item = booking.listing || booking.service || booking.experience;
-
-      // Get the host ID - listings use hostId, services/experiences use host
-      const itemHostId = item?.hostId || item?.host;
-
-      if (!itemHostId || itemHostId.toString() !== req.user._id.toString()) {
-        return res
-          .status(403)
-          .json({ message: "Not authorized to update this booking" });
-      }
-
-      booking.status = status;
-      await booking.save();
-      return res.json({ success: true, data: booking });
-    }
-
-    // If not admin or host, deny access
-    return res
-      .status(403)
-      .json({ message: "Not authorized to update this booking" });
+    booking.status = status;
+    await booking.save();
+    return res.status(200).json({
+      success: true,
+      message: "Booking status updated successfully.",
+      data: booking
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to update the booking." });
   }
 };
 
@@ -195,9 +170,9 @@ const deleteBooking = async (req, res) => {
     }
 
     await booking.deleteOne();
-    res.json({ success: true, message: "Booking deleted successfully" });
+    res.status(200).json({ success: true, message: "Booking deleted successfully." });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to delete the booking." });
   }
 };
 
@@ -232,9 +207,9 @@ const getAllBookingsForHost = async (req, res) => {
       .populate("experience", "title host")
       .sort({ createdAt: -1 });
 
-    res.json({ success: true, data: bookings });
+    res.status(200).json({ success: true, message: "Your hosted-content bookings were retrieved successfully.", data: bookings });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to retrieve your hosted-content bookings." });
   }
 };
 
@@ -276,9 +251,9 @@ const getDailyPaymentStats = async (req, res) => {
       { $sort: { date: 1 } },
     ]);
 
-    res.json({ success: true, data: stats });
+    res.status(200).json({ success: true, message: "Booking statistics retrieved successfully.", data: stats });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to retrieve booking statistics." });
   }
 };
 
@@ -292,9 +267,9 @@ const getAllBookingsForAdmin = async (req, res) => {
       .populate("experience", "title")
       .sort({ createdAt: -1 });
 
-    res.json({ success: true, data: bookings });
+    res.status(200).json({ success: true, message: "Bookings retrieved successfully.", data: bookings });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to retrieve bookings." });
   }
 };
 
@@ -313,9 +288,9 @@ const getBookedDatesForListing = async (req, res) => {
       to: booking.checkOutDate,
     }));
 
-    res.json({ success: true, data: bookedDates });
+    res.status(200).json({ success: true, message: "Booked dates retrieved successfully.", data: bookedDates });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to retrieve booked dates." });
   }
 };
 

@@ -148,18 +148,20 @@ router.post('/reset/verify-code', authController.verifyResetCode);
  *         application/json:
  *           schema:
  *             type: object
- *             required: [email, newPassword]
+ *             required: [email, code, newPassword]
  *             properties:
  *               email:
  *                 type: string
  *                 format: email
+ *               code:
+ *                 type: string
  *               newPassword:
  *                 type: string
  *     responses:
  *       200:
  *         description: Password reset successfully
  *       400:
- *         description: Reset code has not been verified or expired
+ *         description: Reset code is invalid or expired
  */
 router.post('/reset-password', authController.resetPassword);
 
@@ -170,21 +172,23 @@ router.get('/allUsers', auth, role(['admin']), userController.getAllUsers);
 router.put('/:id', auth, userController.updateUser);
 router.put('/users/:id', auth, role(['admin']), async (req, res) => {
   try {
+    if (!['guest', 'admin'].includes(req.body.role)) {
+      return res.status(400).json({ message: 'Role must be guest or admin.' });
+    }
+
     const user = await User.findById(req.params.id);
-    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (!user) return res.status(404).json({ message: 'User not found.' });
 
     user.role = req.body.role;
     user.isVerified = true;
     await user.save();
-    return res.status(200).json({ message: 'User updated successfully' });
+    return res.status(200).json({ message: 'User updated successfully.' });
   } catch (error) {
-    return res.status(500).json({ message: 'Internal server error' });
+    return res.status(500).json({ message: 'Unable to update the user right now.' });
   }
 });
 
 router.delete('/deleteUser/:id', auth, userController.deleteUser);
-router.post('/become-host', auth, userController.becomeHost);
-
 router.get('/profile', auth, userController.getProfile);
 router.patch('/profile', auth, userController.updateProfile);
 /**

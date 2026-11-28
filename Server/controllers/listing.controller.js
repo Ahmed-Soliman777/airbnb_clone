@@ -101,10 +101,15 @@ const createListing = async (req, res) => {
     });
 
     await newListing.save();
-    return res.status(201).json(newListing);
+    return res.status(201).json({
+      ...newListing.toObject(),
+      message: "Listing created successfully.",
+    });
   } catch (error) {
     console.error(error);
-    return res.status(error.statusCode || 500).json({ message: error.message });
+    const statusCode = error.statusCode ||
+      (error.name === "ValidationError" || error.name === "CastError" ? 400 : 500);
+    return res.status(statusCode).json({ message: "Unable to create the listing." });
   }
 };
 
@@ -168,6 +173,7 @@ const getListings = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: "Listings retrieved successfully.",
       data: listingsWithStats,
       total,
       page,
@@ -175,7 +181,7 @@ const getListings = async (req, res) => {
       totalPages: Math.ceil(total / limit)
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Unable to retrieve listings." });
   }
 };
 
@@ -228,14 +234,16 @@ const getListingById = async (req, res) => {
         totalReviews,
         avgRating: parseFloat(avgRating),
         yearsHosting,
-        isSuperhost:
-          listing.hostId.role === "host" || listing.hostId.role === "main-host",
+        isSuperhost: false,
       };
     }
 
-    res.status(200).json(listing);
+    res.status(200).json({
+      ...listing.toObject(),
+      message: "Listing retrieved successfully.",
+    });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to retrieve the listing." });
   }
 };
 
@@ -347,39 +355,16 @@ const updateListing = async (req, res) => {
     }
 
     await listing.save();
-    res.status(200).json(listing);
+    res.status(200).json({
+      ...listing.toObject(),
+      message: "Listing updated successfully.",
+    });
   } catch (error) {
-    res.status(error.statusCode || 500).json({ message: error.message });
+    const statusCode = error.statusCode ||
+      (error.name === "ValidationError" || error.name === "CastError" || error instanceof SyntaxError ? 400 : 500);
+    res.status(statusCode).json({ message: "Unable to update the listing." });
   }
 }
-
-// const updateListing = async (req, res) => {
-//   try {
-//     const { id } = req.params;
-
-//     const listing = await Listing.findById(id);
-//     if (!listing) {
-//       return res.status(404).json({ message: "Listing not found" });
-//     }
-
-//     //check if he is the host of the listing not guest [authentication]
-//     if (listing.hostId.toString() !== req.user.id) {
-//       return res
-//         .status(403)
-//         .json({ message: "Not authorized to update this listing" });
-//     }
-
-//     // Update the listing
-//     const updatedListing = await Listing.findByIdAndUpdate(id, req.body, {
-//       new: true,
-//       runValidators: true,
-//     });
-
-//     res.status(200).json(updatedListing);
-//   } catch (error) {
-//     res.status(500).json({ message: error.message });
-//   }
-// };
 
 // Delete listing
 const deleteListing = async (req, res) => {
@@ -400,9 +385,9 @@ const deleteListing = async (req, res) => {
 
     await Listing.findByIdAndDelete(id);
 
-    res.status(200).json({ message: "Listing deleted successfully" });
+    res.status(200).json({ message: "Listing deleted successfully." });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to delete the listing." });
   }
 };
 
@@ -529,6 +514,7 @@ const searchListings = async (req, res) => {
     .exec();
 
   res.status(200).json({
+    message: "Listings search completed successfully.",
     items: listings,
     search_metadata: {
       date_picker_type,
@@ -568,6 +554,7 @@ const getListingReviews = async (req, res) => {
         : 0;
 
     res.status(200).json({
+      message: "Listing reviews retrieved successfully.",
       reviews,
       statistics: {
         totalReviews,
@@ -575,7 +562,7 @@ const getListingReviews = async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to retrieve listing reviews." });
   }
 };
 
@@ -589,7 +576,7 @@ const getHostListings = async (req, res) => {
 
     res.status(200).json(listings);
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to retrieve your listings." });
   }
 };
 
@@ -648,9 +635,9 @@ const getListingStats = async (req, res) => {
       lastMonthDeleted
     };
 
-    res.status(200).json({ success: true, data: stats });
+    res.status(200).json({ success: true, message: "Listing statistics retrieved successfully.", data: stats });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Unable to retrieve listing statistics." });
   }
 };
 

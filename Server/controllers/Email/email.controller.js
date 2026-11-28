@@ -83,7 +83,8 @@ const verifyEmail = async (req, res) => {
       }
     });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    console.error('Email verification failed:', error);
+    return res.status(500).json({ message: 'Unable to verify the email right now.' });
   }
 };
 

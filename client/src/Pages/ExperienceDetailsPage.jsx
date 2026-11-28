@@ -17,8 +17,6 @@ import {
   Clock,
   Users,
   MapPin,
-  Share,
-  Heart,
   Shield,
   Check,
   Calendar as CalendarIcon,
@@ -32,7 +30,7 @@ const ExperienceDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  // const { toast } = useToast();
+
   const { experience, status } = useSelector((state) => state.experience);
 
   const [selectedDate, setSelectedDate] = useState(null);
@@ -85,22 +83,8 @@ const ExperienceDetailsPage = () => {
 
   const handleReserve = () => {
 
-    if (!document.cookie) {
-      toast({
-        title: "Login Required",
-        description: "Please login to make a reservation.",
-        variant: "destructive",
-      });
-      navigate("/login");
-      return;
-    }
-
     if (!selectedDate) {
-      toast({
-        title: "Select a Date",
-        description: "Please select a date for your experience.",
-        variant: "destructive",
-      });
+      toast.error("Please select a date for your experience.");
       return;
     }
 
@@ -143,7 +127,7 @@ const ExperienceDetailsPage = () => {
         <div className="grid grid-cols-4 gap-2 rounded-xl overflow-hidden">
           {images && images.length > 0 ? (
             <>
-              <div className="col-span-4 md:col-span-2 md:row-span-2 aspect-[4/3] md:aspect-auto">
+              <div className="col-span-4 md:col-span-2 md:row-span-2 aspect-4/3 md:aspect-auto">
                 <img
                   src={(typeof images[0] === 'string' ? images[0] : images[0]?.url) || "/placeholder.svg"}
                   alt={title}
@@ -152,7 +136,7 @@ const ExperienceDetailsPage = () => {
                 />
               </div>
               {images.slice(1, 5).map((img, index) => (
-                <div key={index} className="hidden md:block aspect-[4/3]">
+                <div key={index} className="hidden md:block aspect-4/3">
                   <img
                     src={(typeof img === 'string' ? img : img?.url) || "/placeholder.svg"}
                     alt={`${title} ${index + 2}`}
@@ -163,7 +147,7 @@ const ExperienceDetailsPage = () => {
               ))}
             </>
           ) : (
-            <div className="col-span-4 aspect-[16/9] bg-muted rounded-xl flex items-center justify-center">
+            <div className="col-span-4 aspect-video bg-muted rounded-xl flex items-center justify-center">
               <p className="text-muted-foreground">No images available</p>
             </div>
           )}
@@ -391,7 +375,7 @@ const ExperienceDetailsPage = () => {
               </div>
 
               <Button
-                className="w-full mb-4 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700"
+                className="w-full mb-4 bg-linear-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700"
                 size="lg"
                 onClick={handleReserve}
                 disabled={!selectedDate}

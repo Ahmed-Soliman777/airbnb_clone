@@ -18,6 +18,12 @@ async function handleCreateTransactions(req, res) {
     if (!userId) {
       return res.status(400).json({ message: "Missing userId" });
     }
+    if (
+      req.user.role !== "admin" &&
+      userId.toString() !== req.user._id.toString()
+    ) {
+      return res.status(403).json({ message: "You can only create your own transaction profile." });
+    }
 
     // Check if transaction profile already exists for this user
     let transactionProfile = await transactionModel.findOne({ User: userId });
@@ -28,9 +34,12 @@ async function handleCreateTransactions(req, res) {
       });
     }
 
-    res.status(201).json(transactionProfile);
+    res.status(201).json({
+      message: "Transaction profile retrieved or created successfully.",
+      data: transactionProfile
+    });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to create the transaction profile." });
   }
 }
 
@@ -47,9 +56,12 @@ async function handleGetTransactions(req, res) {
       .populate("User", "name email") // populate user info
       .populate("transactions"); // populate reservations
 
-    res.status(200).json(transactions);
+    res.status(200).json({
+      message: "Transactions retrieved successfully.",
+      data: transactions
+    });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to retrieve transactions." });
   }
 }
 
@@ -120,6 +132,7 @@ async function handlePayment(req, res) {
 
     // Send Stripe Checkout link back to frontend
     res.status(200).json({
+      message: "Checkout session created successfully.",
       checkoutUrl: session.url,
       bookingId: booking._id,
     });
@@ -171,7 +184,7 @@ async function verifyPayment(req, res) {
       });
     }
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to verify the payment right now." });
   }
 }
 
@@ -206,10 +219,11 @@ async function getHostPayments(req, res) {
 
     res.status(200).json({
       success: true,
+      message: "Your hosted-content payments were retrieved successfully.",
       data: bookings
     });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to retrieve your hosted-content payments." });
   }
 }
 

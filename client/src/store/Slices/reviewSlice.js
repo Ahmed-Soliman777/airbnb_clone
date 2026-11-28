@@ -98,7 +98,7 @@ const reviewSlice = createSlice({
       })
       .addCase(createReview.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.payload?.error || action.error.message;
+        state.error = action.payload?.message || action.error.message;
       })
       // Delete review
       .addCase(deleteReview.pending, (state) => {
@@ -112,7 +112,7 @@ const reviewSlice = createSlice({
       })
       .addCase(deleteReview.rejected, (state, action) => {
         state.status = "failed";
-        state.error = action.payload?.error || action.error.message;
+        state.error = action.payload?.message || action.error.message;
       });
   },
 });

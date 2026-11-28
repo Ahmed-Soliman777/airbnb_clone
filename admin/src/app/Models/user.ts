@@ -3,7 +3,7 @@ export interface User {
   firstName: string;
   lastName: string;
   email: string;
-  role: 'guest' | 'host' | 'admin' | 'main-host';
+  role: 'guest' | 'admin';
   profilePhoto?: string;
   phone?: string;
   isVerified: boolean;

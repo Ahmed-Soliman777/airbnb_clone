@@ -29,7 +29,7 @@ export default function VerifyCodePopup({ onClose }) {
         throw new Error(result.message || "Invalid or expired code");
       }
       setSuccessMessage(" Code verified. You can reset your password.");
-      navigate("/reset-password");
+      navigate("/reset-password", { state: { resetCode: data.code.trim() } });
     } catch (requestError) {
       setError(requestError.message || "Invalid or expired code");
     } finally {
