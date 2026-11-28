@@ -3,6 +3,7 @@ const User = require("../models/User.model.js");
 const Listing = require("../models/Listing.model.js");
 const Service = require("../models/Service.model.js");
 const Experience = require("../models/Experience.model.js");
+const { validateListingBooking } = require("../services/bookingValidation.js");
 
 // create booking
 const createBooking = async (req, res) => {
@@ -11,48 +12,30 @@ const createBooking = async (req, res) => {
     const { listing, checkInDate, checkOutDate, guestsCount, totalPrice } =
       req.body;
 
-    // Check if a listing exists
-    const existingListing = await Listing.findById(listing);
-    if (!existingListing)
-      return res.status(404).json({ message: "Listing not found" });
-
-    // check dates
-    if (new Date(checkOutDate) <= new Date(checkInDate)) {
-      return res
-        .status(400)
-        .json({ message: "Check-out date must be after check-in date" });
-    }
-
-    // Check if there is a booking that conflicts with another booking.
-    const overlappingBooking = await Booking.findOne({
-      listing,
-      $or: [
-        {
-          checkInDate: { $lt: new Date(checkOutDate) },
-          checkOutDate: { $gt: new Date(checkInDate) },
-        },
-      ],
+    const validation = await validateListingBooking({
+      listingId: listing,
+      checkInDate,
+      checkOutDate,
+      guestsCount,
     });
-    if (overlappingBooking) {
-      return res
-        .status(400)
-        .json({ message: "This property is already booked for these dates" });
+    if (validation.message) {
+      return res.status(validation.status).json({ message: validation.message });
     }
 
     // create booking
     const booking = await Booking.create({
       user,
       listing,
-      checkInDate,
-      checkOutDate,
-      guestsCount,
+      checkInDate: validation.checkInDate,
+      checkOutDate: validation.checkOutDate,
+      guestsCount: validation.guestsCount,
       totalPrice,
       status: "pending",
     });
 
     res.status(201).json({ success: true, data: booking });
   } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(500).json({ message: "Unable to create the booking." });
   }
 };
 
@@ -136,42 +119,6 @@ const getBookingsForListing = async (req, res) => {
   }
 };
 
-// update Booking Status
-// const updateBookingStatus = async (req, res) => {
-//   try {
-//     const { id } = req.params;
-//     const { status } = req.body;
-
-//     if (!["pending", "confirmed", "cancelled"].includes(status)) {
-//       return res.status(400).json({ message: "Invalid status value" });
-//     }
-
-//     const booking = await Booking.findById(id).populate(
-//       "user listing service experience"
-//     );
-//     if (!booking) return res.status(404).json({ message: "Booking not found" });
-
-//     // Determine the item (listing, service, or experience)
-//     const item = booking.listing || booking.service || booking.experience;
-
-//     // check authorization
-//     if (
-//       req.user.role === "host" &&
-//       item?.host.toString() !== req.user._id.toString()
-//     ) {
-//       return res
-//         .status(403)
-//         .json({ message: "Not authorized to update this booking" });
-//     }
-
-//     booking.status = status;
-//     await booking.save();
-
-//     res.json({ success: true, data: booking });
-//   } catch (error) {
-//     res.status(500).json({ message: error.message });
-//   }
-// };
 // update Booking Status
 const updateBookingStatus = async (req, res) => {
   try {

@@ -1,10 +1,22 @@
 import React from "react";
-import { format, isBefore, addDays, isWithinInterval, subDays } from "date-fns";
+import { format, isBefore, startOfDay } from "date-fns";
 import { Popover, PopoverTrigger, PopoverContent } from "../ui/popover";
 import { Calendar } from "../ui/calendar";
 import { Button } from "../ui/button";
+import {
+  isListingDateAvailable,
+  isListingDateBooked,
+} from "@/utils/listingAvailability";
 
-function DateSelector({ open, onOpenChange, date, handleSelect, setDate, bookedDates }) {
+function DateSelector({
+  open,
+  onOpenChange,
+  date,
+  handleSelect,
+  setDate,
+  bookedDates,
+  availability,
+}) {
   return (
     <>
       <Popover open={open} onOpenChange={onOpenChange}>
@@ -59,25 +71,15 @@ function DateSelector({ open, onOpenChange, date, handleSelect, setDate, bookedD
             mode="range"
             selected={date}
             onSelect={handleSelect}
+            excludeDisabled
             numberOfMonths={2}
             disabled={(day) => {
-              // Disable past dates
-              if (isBefore(day, addDays(new Date(), -1))) return true;
-
-              // Disable booked dates
-              if (bookedDates && bookedDates.length > 0) {
-                const isBooked = bookedDates.some((booking) =>
-                  isWithinInterval(day, {
-                    start: new Date(booking.from),
-                    end: subDays(new Date(booking.to), 1),
-                  })
-                );
-                if (isBooked) return true;
-              }
+              if (isBefore(startOfDay(day), startOfDay(new Date()))) return true;
+              if (!isListingDateAvailable(day, availability)) return true;
+              if (isListingDateBooked(day, bookedDates)) return true;
 
               return date?.from
-                ? isBefore(day, date.from)
-                // isSameDay(day, addDays(date.from, 1))
+                ? isBefore(startOfDay(day), startOfDay(date.from))
                 : false;
             }}
           />

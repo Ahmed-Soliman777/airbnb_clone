@@ -13,25 +13,23 @@ import { Calendar } from "@/components/ui/calendar";
 import { GetListingById } from "@/store/Slices/listingSlice";
 import { getReviewsByListing } from "@/store/Slices/reviewSlice";
 import { addRecentlyViewed } from "@/store/Slices/recentlyViewedSlice";
-import { addDays, differenceInDays, isBefore, isSameDay, isWithinInterval, subDays } from "date-fns";
+import {
+  addDays,
+  differenceInDays,
+  isBefore,
+  isSameDay,
+  startOfDay,
+} from "date-fns";
 import { FlagOff, Info, MapPin, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useParams } from "react-router";
 import { useTranslation } from "react-i18next";
+import {
+  isListingDateAvailable,
+  isListingDateBooked,
+} from "@/utils/listingAvailability";
 
-// const ICON_MAP = {
-//   Info,
-//   MapPin,
-//   Users,
-//   Home: Info,
-//   Star: Info,
-//   Heart: Info,
-//   Key: Info,
-//   Wifi: Info,
-//   Car: Info,
-//   Shield: Info,
-// };
 
 const ListingDetails = () => {
   // Translation hook
@@ -428,19 +426,16 @@ const ListingDetails = () => {
                   numberOfMonths={2}
                   selected={date}
                   onSelect={handleSelect}
+                  excludeDisabled
                   disabled={(day) => {
-                    // Disable past dates
-                    if (isBefore(day, addDays(new Date(), -1))) return true;
-
-                    // Disable booked dates
-                    if (listingBookedDates && listingBookedDates.length > 0) {
-                      const isBooked = listingBookedDates.some((booking) =>
-                        isWithinInterval(day, {
-                          start: new Date(booking.from),
-                          end: subDays(new Date(booking.to), 1),
-                        })
-                      );
-                      if (isBooked) return true;
+                    if (isBefore(startOfDay(day), startOfDay(new Date()))) {
+                      return true;
+                    }
+                    if (!isListingDateAvailable(day, listing.availability)) {
+                      return true;
+                    }
+                    if (isListingDateBooked(day, listingBookedDates)) {
+                      return true;
                     }
 
                     // Original logic for date selection constraints

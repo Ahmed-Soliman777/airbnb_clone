@@ -3,9 +3,8 @@ const Booking = require("../models/Booking.model");
 const Listing = require("../models/Listing.model");
 const Service = require("../models/Service.model");
 const Experience = require("../models/Experience.model");
+const { validateListingBooking } = require("../services/bookingValidation.js");
 const stripe = require("stripe")(process.env.STRIP_SECRET_KEY);
-
-const jwt = require("jsonwebtoken");
 
 // CREATE A TRANSACTION PROFILE FOR A USER (if not exists)
 async function handleCreateTransactions(req, res) {
@@ -56,20 +55,25 @@ async function handleGetTransactions(req, res) {
 
 // HANDLE STRIPE PAYMENT + RESERVATION CREATION
 async function handlePayment(req, res) {
-
-
-
-  const token = req.cookies?.token;
-  if (!token) {
-    return res.status(401).json({ message: "Unauthorized: No token" });
-  }
-
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  const userId = decoded.userId;
-
   try {
+    const userId = req.user._id;
     const { listing, service, experience, checkInDate, checkOutDate, guestsCount, totalPrice } =
       req.body;
+
+    let validatedBooking = {};
+    if (listing) {
+      validatedBooking = await validateListingBooking({
+        listingId: listing,
+        checkInDate,
+        checkOutDate,
+        guestsCount,
+      });
+      if (validatedBooking.message) {
+        return res
+          .status(validatedBooking.status)
+          .json({ message: validatedBooking.message });
+      }
+    }
 
     //  Create Stripe Checkout Session
     const session = await stripe.checkout.sessions.create({
@@ -94,9 +98,9 @@ async function handlePayment(req, res) {
       listing,
       service,
       experience,
-      checkInDate,
-      checkOutDate,
-      guestsCount,
+      checkInDate: validatedBooking.checkInDate || checkInDate,
+      checkOutDate: validatedBooking.checkOutDate || checkOutDate,
+      guestsCount: validatedBooking.guestsCount || guestsCount,
       totalPrice,
       status: "pending",
       stripeSessionId: session.id,
@@ -121,7 +125,7 @@ async function handlePayment(req, res) {
     });
 
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to start checkout. Please try again." });
   }
 }
 

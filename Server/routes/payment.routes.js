@@ -78,36 +78,36 @@ route.get(
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - serviceName
- *               - roomType
- *               - checkIn
- *               - checkOut
- *               - guests
- *               - price
- *               - userId
+ *             required: [checkInDate, checkOutDate, guestsCount, totalPrice]
  *             properties:
- *               serviceName:
+ *               listing:
  *                 type: string
- *               roomType:
+ *                 description: Listing ID for a home reservation
+ *               service:
  *                 type: string
- *               checkIn:
+ *                 description: Service ID for a service reservation
+ *               experience:
+ *                 type: string
+ *                 description: Experience ID for an experience reservation
+ *               checkInDate:
  *                 type: string
  *                 format: date
- *               checkOut:
+ *               checkOutDate:
  *                 type: string
  *                 format: date
- *               guests:
+ *               guestsCount:
+ *                 type: integer
+ *               totalPrice:
  *                 type: number
- *               price:
- *                 type: number
- *               userId:
- *                 type: string
  *     responses:
  *       200:
- *         description: Checkout session created, returns session URL and reservation ID
+ *         description: Checkout session created
  *       400:
- *         description: Missing required fields
+ *         description: Invalid dates or guest count
+ *       404:
+ *         description: Listing not found
+ *       409:
+ *         description: Listing unavailable or already booked for these dates
  *       401:
  *         description: Access denied
  */
