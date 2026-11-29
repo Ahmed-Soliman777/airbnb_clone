@@ -146,24 +146,20 @@ const ServiceSearchPage = () => {
 
                         {/* Load more button */}
                         {hasMore && (
-                            <div className="mt-8 flex justify-center">
-                                <Button
-                                    onClick={handleLoadMore}
-                                    disabled={isLoading}
-                                    variant="outline"
-                                    size="lg"
-                                    className="min-w-[200px]"
-                                >
-                                    {isLoading ? (
-                                        <span className="flex items-center gap-2">
-                                            <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></span>
-                                            Loading...
-                                        </span>
-                                    ) : (
-                                        `Load more (${searchResults.length} of ${searchTotal})`
-                                    )}
-                                </Button>
-                            </div>
+                            isLoading ? (
+                                <div className="mt-8">{renderSkeletons(5)}</div>
+                            ) : (
+                                <div className="mt-8 flex justify-center">
+                                    <Button
+                                        onClick={handleLoadMore}
+                                        variant="outline"
+                                        size="lg"
+                                        className="min-w-[200px]"
+                                    >
+                                        {`Load more (${searchResults.length} of ${searchTotal})`}
+                                    </Button>
+                                </div>
+                            )
                         )}
                     </>
                 )}

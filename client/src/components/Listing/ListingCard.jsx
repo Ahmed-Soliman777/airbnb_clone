@@ -46,9 +46,6 @@ export default function ListingCard({ listing, size = "small" }) {
             fill={isFav ? "red" : "rgba(0,0,0,0.45)"}
           />
         </button>
-        <div className="absolute top-2 left-2 bg-white text-xs font-medium px-2 py-1 rounded-full">
-          Guest favourite
-        </div>
       </div>
 
       <CardContent className="px-1">

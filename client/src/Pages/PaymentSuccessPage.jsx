@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { verifyPayment, setPaymentStatus } from "@/store/Slices/paymentSlice";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CheckCircle, Calendar, ArrowRight } from "lucide-react";
 
 const PaymentSuccessPage = () => {
@@ -26,8 +27,10 @@ const PaymentSuccessPage = () => {
             <div className="max-w-md w-full text-center space-y-6">
                 {loading ? (
                     <div className="space-y-4">
-                        <div className="w-16 h-16 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto" />
-                        <p className="text-muted-foreground">Verifying payment...</p>
+                        <Skeleton className="h-20 w-20 rounded-full mx-auto" />
+                        <Skeleton className="h-8 w-64 mx-auto" />
+                        <Skeleton className="h-16 w-full" />
+                        <Skeleton className="h-12 w-full rounded-lg" />
                     </div>
                 ) : (
                     <>

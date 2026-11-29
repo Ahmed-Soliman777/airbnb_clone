@@ -52,7 +52,32 @@ const ServiceListingForm = ({ onBack }) => {
     setListingData((prev) => ({ ...prev, ...data }));
   };
 
+  const isStepValid = () => {
+    switch (currentStep) {
+      case 0:
+        return Boolean(
+          listingData.title.trim() &&
+          listingData.serviceCategory &&
+          listingData.description.trim()
+        );
+      case 1:
+        return Boolean(
+          listingData.serviceArea.trim() &&
+          listingData.city.trim() &&
+          listingData.country.trim()
+        );
+      case 2:
+        return listingData.hourlyRate > 0;
+      case 3:
+        return listingData.availability.length > 0;
+      default:
+        return true;
+    }
+  };
+
   const handleNext = () => {
+    if (!isStepValid()) return;
+
     if (currentStep < steps.length - 1) {
       setCurrentStep((prev) => prev + 1);
     } else {
@@ -144,7 +169,7 @@ const ServiceListingForm = ({ onBack }) => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-background">
       <div className="border-b bg-card shadow-sm">
         <div className="container max-w-5xl mx-auto px-6 py-5">
           <button
@@ -180,7 +205,7 @@ const ServiceListingForm = ({ onBack }) => {
             onClick={handleNext}
             size="lg"
             className="min-w-[120px]"
-            disabled={status === "loading"}
+            disabled={status === "loading" || !isStepValid()}
           >
             {status === "loading"
               ? "Submitting..."

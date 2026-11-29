@@ -209,7 +209,7 @@ const MessagesPage = () => {
                     className={`border-r ${selectedConversation ? "md:block" : ""
                         }`}
                 >
-                    <div className="p-3 border-b bg-muted/20">
+                    <div className="p-3 border-b border-[#ff385c]/20 bg-[#ff385c]/5">
                         <h2 className="text-base font-semibold flex items-center gap-2">
                             <MessageCircle className="w-5 h-5" />
                             Messages
@@ -229,7 +229,7 @@ const MessagesPage = () => {
                                         key={conversation._id}
                                         onClick={() => selectConversation(conversation)}
                                         className={`w-full p-3 text-left hover:bg-accent transition-colors border-b ${selectedConversation?._id === conversation._id
-                                            ? "bg-accent"
+                                            ? "bg-[#ff385c]/10"
                                             : ""
                                             }`}
                                     >
@@ -263,7 +263,7 @@ const MessagesPage = () => {
                     {selectedConversation ? (
                         <>
                             {/* Chat Header */}
-                            <div className="p-3 border-b flex items-center gap-3 bg-muted/20">
+                            <div className="p-3 border-b border-[#ff385c]/20 flex items-center gap-3 bg-[#ff385c]/5">
                                 <Button
                                     variant="ghost"
                                     size="icon"
@@ -313,14 +313,14 @@ const MessagesPage = () => {
                                                 >
                                                     <div
                                                         className={`max-w-[70%] rounded-lg px-4 py-2 ${isOwn
-                                                            ? "bg-[#f1f1f1] text-black"
-                                                            : "bg-muted"
+                                                            ? "bg-[#ff385c] text-white"
+                                                            : "bg-[#ff385c]/10 text-foreground"
                                                             }`}
                                                     >
                                                         <p>{message.content}</p>
                                                         <p
                                                             className={`text-xs mt-1 ${isOwn
-                                                                ? "text-black/70"
+                                                                ? "text-white/80"
                                                                 : "text-muted-foreground"
                                                                 }`}
                                                         >
@@ -353,7 +353,7 @@ const MessagesPage = () => {
                                         type="submit"
                                         disabled={!newMessage.trim()}
                                         size="lg"
-                                        className="h-11 px-6 bg-[#ff385c]"
+                                        className="h-11 px-6 bg-[#ff385c] hover:bg-[#e61e4d] text-white"
                                     >
                                         <Send className="w-5 h-5 mr-2" />
                                         Send

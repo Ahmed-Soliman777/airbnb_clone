@@ -24,7 +24,6 @@ const HelpSearch = () => {
           />
 
           <button
-            style={{ backgroundColor: "#FF385C" }}
             className="absolute right-2 top-1/2 transform -translate-y-1/2 text-white px-6 py-2 rounded-full cursor-pointer"
           >
             {t('help.Search')}

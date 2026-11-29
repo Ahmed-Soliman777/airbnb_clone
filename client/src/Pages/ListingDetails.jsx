@@ -10,6 +10,7 @@ import ReviewsList from "@/components/Listing/ReviewsList";
 import StickyNavbar from "@/components/Listing/StickyNavbar";
 import ReportListingDialog from "@/components/Listing/ReportListingDialog";
 import { Calendar } from "@/components/ui/calendar";
+import { Skeleton } from "@/components/ui/skeleton";
 import { GetListingById } from "@/store/Slices/listingSlice";
 import { getReviewsByListing } from "@/store/Slices/reviewSlice";
 import { addRecentlyViewed } from "@/store/Slices/recentlyViewedSlice";
@@ -220,8 +221,16 @@ const ListingDetails = () => {
   // Show loading state
   if (status === "loading") {
     return (
-      <div className="flex justify-center items-center h-96">
-        <div className="loader"></div>
+      <div className="container max-w-6xl mx-auto px-4 py-8 space-y-6">
+        <Skeleton className="aspect-[16/7] w-full rounded-xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2 space-y-4">
+            <Skeleton className="h-10 w-3/4" />
+            <Skeleton className="h-5 w-1/2" />
+            <Skeleton className="h-32 w-full rounded-xl" />
+          </div>
+          <Skeleton className="h-80 w-full rounded-xl" />
+        </div>
       </div>
     );
   }

@@ -10,9 +10,8 @@ const propertyTypes = [
     { value: "apartment", label: "Apartment" },
     { value: "house", label: "House" },
     { value: "villa", label: "Villa" },
-    { value: "condo", label: "Condo" },
-    { value: "townhouse", label: "Townhouse" },
-    { value: "cottage", label: "Cottage" },
+    { value: "shared_room", label: "Shared room" },
+    { value: "private_room", label: "Private room" },
 ];
 
 export default function BasicDetailsStep({ data, onUpdate }) {

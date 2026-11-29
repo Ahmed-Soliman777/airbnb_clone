@@ -4,6 +4,7 @@ import { fetchUserBookings } from '../../store/Slices/bookingSlice';
 import { FaCalendarAlt, FaMoneyBillWave, FaMapMarkerAlt, FaUsers, FaArrowRight } from 'react-icons/fa';
 import moment from 'moment';
 import { Link } from 'react-router-dom';
+import { Skeleton } from '@/components/ui/skeleton';
 
 //  component to display a single trip card
 const TripCard = ({ booking, isUpcoming = false }) => {
@@ -118,7 +119,14 @@ const PastTrips = () => {
         }
     }, [dispatch, bookingsLoading, safeBookings.length]);
     if (bookingsLoading && safeBookings.length === 0) {
-        return <div className="p-6 text-center text-blue-600 font-semibold">Loading your trip history...</div>;
+        return (
+            <div className="space-y-6 p-6">
+                <Skeleton className="h-10 w-48" />
+                {[...Array(3)].map((_, index) => (
+                    <Skeleton key={index} className="h-48 w-full rounded-xl" />
+                ))}
+            </div>
+        );
     }
 
     if (error) {

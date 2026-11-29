@@ -8,6 +8,7 @@ import {
   addToExistingCollection,
 } from "@/store/Slices/wishlistSlice";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const CollectionDetail = () => {
   const dispatch = useDispatch();
@@ -75,8 +76,17 @@ const CollectionDetail = () => {
 
   if (collectionStatus === "loading") {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-lg text-gray-600">Loading collection...</div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <Skeleton className="h-10 w-64 mb-8" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[...Array(6)].map((_, index) => (
+            <div key={index} className="space-y-3">
+              <Skeleton className="aspect-[4/3] rounded-xl" />
+              <Skeleton className="h-4 w-3/4" />
+              <Skeleton className="h-4 w-1/2" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }

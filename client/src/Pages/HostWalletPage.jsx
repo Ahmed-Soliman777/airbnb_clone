@@ -12,12 +12,12 @@ import {
     Home,
     Sparkles,
     Briefcase,
-    Loader2,
     CreditCard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import {
     Table,
@@ -96,8 +96,14 @@ export default function HostWalletPage() {
 
     if (hostPaymentsStatus === "loading") {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <div className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+                <Skeleton className="h-10 w-48" />
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {[...Array(4)].map((_, index) => (
+                        <Skeleton key={index} className="h-32 w-full rounded-xl" />
+                    ))}
+                </div>
+                <Skeleton className="h-72 w-full rounded-xl" />
             </div>
         );
     }

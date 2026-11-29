@@ -9,6 +9,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const RecommendedHomes = () => {
     const location = useLocation();
@@ -47,10 +48,19 @@ const RecommendedHomes = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-gradient-to-br from-gray-50 to-white flex items-center justify-center">
-                <div className="text-center">
-                    <div className="inline-block h-12 w-12 animate-spin rounded-full border-4 border-solid border-[#FF385C] border-r-transparent"></div>
-                    <p className="mt-4 text-lg text-gray-600">Finding your perfect stays...</p>
+            <div className="bg-gradient-to-br from-gray-50 to-white py-10 px-5">
+                <div className="max-w-7xl mx-auto">
+                    <Skeleton className="h-10 w-64 mb-3" />
+                    <Skeleton className="h-5 w-96 max-w-full mb-8" />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {[...Array(6)].map((_, index) => (
+                            <div key={index} className="space-y-3">
+                                <Skeleton className="aspect-[4/3] rounded-xl" />
+                                <Skeleton className="h-4 w-3/4" />
+                                <Skeleton className="h-4 w-1/2" />
+                            </div>
+                        ))}
+                    </div>
                 </div>
             </div>
         );

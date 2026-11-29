@@ -4,6 +4,7 @@ import { fetchUserProfile, setProfile } from '../../store/Slices/authslice';
 import { FaGlobeAmericas, FaStar, FaEdit } from 'react-icons/fa';
 import axios from 'axios';
 import { apiUrl } from '../../utils/api';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const transformDataForDispatch = (data) => {
     const finalData = { ...data };
@@ -204,7 +205,15 @@ const AboutMeSection = () => {
         }
     };
 
-    if (loading) return <div className="text-center p-8 text-blue-600 font-semibold">Loading profile data...</div>;
+    if (loading) {
+        return (
+            <div className="space-y-6 p-8">
+                <Skeleton className="h-8 w-48" />
+                <Skeleton className="h-32 w-full rounded-xl" />
+                <Skeleton className="h-32 w-full rounded-xl" />
+            </div>
+        );
+    }
     if (error) return <div className="text-center p-8 text-red-600 font-semibold">Error fetching profile: {error}.</div>;
     if (!profile) return <div className="text-center p-8 text-gray-500">No profile data available.</div>;
 

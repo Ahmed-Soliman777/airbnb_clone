@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Skeleton } from "@/components/ui/skeleton";
 import axios from "axios";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 
@@ -195,8 +196,14 @@ export default function EditListingPage() {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+                <Skeleton className="h-10 w-48" />
+                <Skeleton className="h-72 w-full rounded-xl" />
+                <div className="grid gap-6 md:grid-cols-2">
+                    {[...Array(6)].map((_, index) => (
+                        <Skeleton key={index} className="h-16 w-full" />
+                    ))}
+                </div>
             </div>
         );
     }

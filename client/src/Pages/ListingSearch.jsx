@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import FiltersPopup from "../components/Search/FiltersPopup";
 import ListingCard from "../components/Listing/ListingCard";
 import SearchResultsMap from "../components/Search/SearchResultsMap";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ListingSearch() {
   const [searchParams] = useSearchParams();
@@ -147,11 +148,14 @@ export default function ListingSearch() {
       {/* Listings Grid */}
       <div className="mt-6">
         {loading ? (
-          <div className="flex flex-col items-center justify-center py-20 px-5 text-center">
-            <div className="w-12 h-12 border-4 border-gray-200 border-t-gray-900 rounded-full animate-spin mb-4"></div>
-            <p className="text-gray-500 text-base">
-              Searching for perfect stays...
-            </p>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[...Array(6)].map((_, index) => (
+              <div key={index} className="space-y-3">
+                <Skeleton className="aspect-[4/3] rounded-xl" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+            ))}
           </div>
         ) : error ? (
           <div className="flex flex-col items-center justify-center py-20 px-5 text-center">
@@ -182,7 +186,7 @@ export default function ListingSearch() {
             </div>
 
             {/* Map of searched listings */}
-            <div className="flex-1">
+            <div className="hidden lg:block flex-1">
               <SearchResultsMap listings={listings} />
             </div>
           </div>

@@ -5,7 +5,31 @@
     "services": "الخدمات",
     "host": "استضف على Airbnb",
     "new": "جديد",
-    "startSearch": "ابدأ بحثك"
+    "startSearch": "ابدأ بحثك",
+    "menu": {
+      "account": "الحساب",
+      "trips": "الرحلات",
+      "wishlists": "قوائم الأمنيات",
+      "logOut": "تسجيل الخروج",
+      "loggingOut": "جارٍ تسجيل الخروج...",
+      "logoutFailed": "فشل تسجيل الخروج",
+      "signUp": "إنشاء حساب",
+      "logIn": "تسجيل الدخول",
+      "roamYourHome": "استضف في مسكنك",
+      "helpCenter": "مركز المساعدة",
+      "openMenu": "فتح القائمة",
+      "openAccountMenu": "فتح قائمة الحساب",
+      "menu": "القائمة"
+    }
+  },
+  "mobileSearch": {
+    "categories": "فئات البحث",
+    "where": "إلى أين؟",
+    "when": "متى",
+    "who": "من",
+    "clearAll": "مسح الكل",
+    "search": "بحث",
+    "close": "إغلاق البحث"
   },
   "profile": {
     "uploadPhoto": "تحميل صورة",
