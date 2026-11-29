@@ -101,15 +101,7 @@ app.get("/api", (req, res) => {
 mongoose
   .connect(process.env.MONGODB_URL)
   .then(async () => {
-    const migration = await User.updateMany(
-      { role: { $in: ["host", "main-host"] } },
-      { $set: { role: "guest" } }
-    );
     console.log("MongoDB connected");
-    if (migration.modifiedCount) {
-      console.log(`Migrated ${migration.modifiedCount} legacy host account(s) to guest.`);
-    }
-
     server.listen(port, () => {
       console.log("Server is running without any issues");
     });
