@@ -1,10 +1,9 @@
 import axios from "axios";
-import { Bath, Bed, MapPin, SlidersHorizontal, Users } from "lucide-react";
+import { MapPin, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import FiltersPopup from "../components/Search/FiltersPopup";
 import ListingCard from "../components/Listing/ListingCard";
-import SearchResultsMap from "../components/Search/SearchResultsMap";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ListingSearch() {
@@ -103,11 +102,6 @@ export default function ListingSearch() {
     });
   };
 
-  // Calculate total guests
-  const totalGuests =
-    parseInt(filters.adults || 0) +
-    parseInt(filters.children || 0) +
-    parseInt(filters.infants || 0);
 
   return (
     <div className="max-w-[1440px] mx-auto px-5 pt-5 min-h-screen">
@@ -148,10 +142,10 @@ export default function ListingSearch() {
       {/* Listings Grid */}
       <div className="mt-6">
         {loading ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-6 md:grid-cols-4 lg:grid-cols-6">
             {[...Array(6)].map((_, index) => (
               <div key={index} className="space-y-3">
-                <Skeleton className="aspect-[4/3] rounded-xl" />
+                <Skeleton className="aspect-4/3 rounded-xl" />
                 <Skeleton className="h-4 w-3/4" />
                 <Skeleton className="h-4 w-1/2" />
               </div>
@@ -179,15 +173,10 @@ export default function ListingSearch() {
         ) : (
           <div className="flex gap-4 h-100%">
             {/* Grid of searched listings */}
-            <div className="flex-1 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-2">
               {listings.map((listing) => (
                 <ListingCard key={listing._id} listing={listing} />
               ))}
-            </div>
-
-            {/* Map of searched listings */}
-            <div className="hidden lg:block flex-1">
-              <SearchResultsMap listings={listings} />
             </div>
           </div>
         )}

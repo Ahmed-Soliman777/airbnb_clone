@@ -19,7 +19,7 @@ const StickyNavbar = ({ show, activeSection, onNavigate }) => {
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
-              className={`text-sm font-medium pb-2 border-b-2 transition-colors ${
+              className={`text-sm font-medium transition-colors ${
                 activeSection === item.id
                   ? "border-gray-900 text-gray-900"
                   : "border-transparent text-gray-500 hover:text-gray-900"

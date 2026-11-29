@@ -20,10 +20,10 @@ export default function ListingCard({ listing, size = "small" }) {
 
   return (
     <Card
-      className="overflow-hidden border-0 shadow-none gap-3 cursor-pointer hover:opacity-90 transition-opacity"
+      className="overflow-hidden border-0 shadow-none gap-3 cursor-pointer hover:opacity-90 transition-opacity mx-auto"
       onClick={() => navigate(`/room/${listingId}`)}
     >
-      <div className={`relative ${imageSizeClasses[size]}`}>
+      <div className={`relative ${imageSizeClasses[size]} mx-auto`}>
         <img
           src={
             listing.images?.[0]?.url ||

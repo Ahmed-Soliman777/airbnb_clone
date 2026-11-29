@@ -83,18 +83,17 @@ export default function MenuList({ variant = "default" }) {
                 ? t("navbar.menu.openAccountMenu")
                 : t("navbar.menu.openMenu")
             }
-            className="h-[60px] min-w-[104px] justify-between gap-3 rounded-full border-[#ddd] bg-white px-1.5 pl-5 shadow-none hover:bg-white hover:shadow-sm"
+            className="h-[50px] min-w-[90px] justify-between gap-3 rounded-full border-[#ddd] bg-white px-1.5 pl-5 shadow-none hover:bg-white hover:shadow-sm"
           >
-            <MenuIcon size={20} strokeWidth={1.5} className="text-[#555]" />
+            <MenuIcon  className="text-[#ff385c]" />
             <span
               aria-hidden="true"
-              className={`flex size-11 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white ${isAuthenticated ? "bg-[#315f5b]" : "bg-[#737373]"
-                }`}
+              className={`flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white bg-[#ff385c]`}
             >
               {isAuthenticated ? (
                 initials
               ) : (
-                <UserRound size={20} strokeWidth={1.8} />
+                <UserRound  />
               )}
             </span>
           </Button>

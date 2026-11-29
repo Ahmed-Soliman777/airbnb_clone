@@ -7,7 +7,6 @@ export default function FiltersPopup({
   handleFilterChange,
   applyFilters,
   clearFilters,
-  totalResults,
 }) {
   if (!showFilters) return null;
 
@@ -173,7 +172,7 @@ export default function FiltersPopup({
             className=" px-3 py-3.5 rounded-lg text-sm font-semibold bg-gray-900 border border-gray-900 text-white hover:bg-black cursor-pointer transition-all duration-200"
             onClick={applyFilters}
           >
-            show {totalResults} places
+            Show places
           </button>
         </div>
       </div>
