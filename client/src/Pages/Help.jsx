@@ -12,15 +12,10 @@ const HelpPage = () => {
   return (
     <div className="min-h-screen bg-white">
 
-      <section className="bg-white py-16">
-        {/* search section */}
-        <HelpSearch />
-        {/* 
-                categories Section */}
-        <HelpCategories />
-      </section>
       {/* Login/Signup Section */}
-      <HelpLoginSection />
+      {/* <HelpLoginSection /> */}
+        <HelpSearch />
+      
       {/* Guides 4 */}
       <HelpGuides />
       {/* Top Articles Section */}

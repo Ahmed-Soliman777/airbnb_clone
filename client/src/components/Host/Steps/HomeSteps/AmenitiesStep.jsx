@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { fetchAmenities } from "@/store/Slices/amenitySlice";
 import { Wifi } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const AmenitiesStep = ({ data, onUpdate }) => {
   const dispatch = useDispatch();
@@ -23,8 +24,10 @@ const AmenitiesStep = ({ data, onUpdate }) => {
 
   if (status === "loading") {
     return (
-      <div className="flex justify-center items-center min-h-[400px]">
-        <p className="text-muted-foreground">Loading amenities...</p>
+      <div className="grid min-h-[400px] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: 9 }, (_, index) => (
+          <Skeleton key={index} className="h-20 w-full" />
+        ))}
       </div>
     );
   }

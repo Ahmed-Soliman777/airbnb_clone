@@ -298,7 +298,7 @@ const AIRecommendation = () => {
     };
 
     return (
-        <div className="min-h-screen bg-linear-to-br from-gray-50 to-white py-10 px-5">
+        <div className="min-h-screen bg-linear-to-br from-gray-50 to-white py-10 px-1 lg:px-5">
             <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-2xl p-8 md:p-12 animate-[fadeInUp_0.6s_ease-out]">
                 <div className="text-center mb-12">
                     <h1 className="text-4xl font-semibold text-gray-900 mb-3">
@@ -311,32 +311,33 @@ const AIRecommendation = () => {
 
                 {renderProgressBar()}
 
-                <div key={currentStep} className="min-h-[400px]">{renderStepContent()}</div>
+                <div key={currentStep} >{renderStepContent()}</div>
 
-                <div className="flex justify-between gap-4 mt-12">
-                    {currentStep > 1 && (
-                        <button
-                            className="px-8 py-3.5 text-base font-semibold border-2 border-gray-200 rounded-lg cursor-pointer transition-all duration-300 min-w-[140px] text-gray-900 hover:border-gray-900 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0"
-                            onClick={handlePrevious}
-                        >
-                            ←{t('aiRecommendation.previous')}
-                        </button>
-                    )}
+                <div className="flex flex-col lg:flex-row justify-between gap-4 mt-12">
                     {currentStep < 5 ? (
                         <button
-                            className="px-8 py-3.5 text-base font-semibold border-none rounded-lg cursor-pointer transition-all duration-300 min-w-[140px] ml-auto bg-linear-to-br from-[#FF385C] to-[#E31C5F] text-white hover:from-[#E31C5F] hover:to-[#FF385C] hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
+                            className="px-8 py-3.5 text-base font-semibold border-none rounded-lg cursor-pointer transition-all duration-300 w-full md:w-[140px] ml-auto bg-linear-to-br from-[#FF385C] to-[#E31C5F] text-white hover:from-[#E31C5F] hover:to-[#FF385C] hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
                             onClick={handleNext}
                         >
                             {t('aiRecommendation.next')}→
                         </button>
                     ) : (
                         <button
-                            className="px-8 py-3.5 text-base font-semibold border-none rounded-lg cursor-pointer transition-all duration-300 min-w-[140px] ml-auto bg-linear-to-br from-[#FF385C] to-[#E31C5F] text-white hover:from-[#E31C5F] hover:to-[#FF385C] hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
+                            className="px-8 py-3.5 text-base font-semibold border-none rounded-lg cursor-pointer transition-all duration-300 w-full md:w-[140px] ml-auto bg-linear-to-br from-[#FF385C] to-[#E31C5F] text-white hover:from-[#E31C5F] hover:to-[#FF385C] hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0"
                             onClick={handleSubmit}
                         >
                             {t('aiRecommendation.getRecommendations')}
                         </button>
                     )}
+                    {currentStep > 1 && (
+                        <button
+                            className="px-8 py-3.5 text-base font-semibold border-2 border-gray-200 rounded-lg cursor-pointer transition-all duration-300 w-full md:w-[140px] text-gray-900 hover:border-gray-900 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0"
+                            onClick={handlePrevious}
+                        >
+                            ←{t('aiRecommendation.previous')}
+                        </button>
+                    )}
+
                 </div>
             </div>
         </div>

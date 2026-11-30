@@ -63,6 +63,12 @@ const CheckoutPage = () => {
         serviceFee,
         cleaningFee,
     } = bookingData;
+    const guestCount =
+        typeof guests === "object" && guests !== null
+            ? (Number(guests.adults) || 0) + (Number(guests.children) || 0)
+            : Number(guests) || 1;
+    const exceedsGuestLimit =
+        type === "listing" && guestCount > (Number(item.maxGuests) || 0);
 
 
     // console.log("item", item.images[0].url);
@@ -75,9 +81,13 @@ const CheckoutPage = () => {
             bookingType: type,
             checkInDate,
             checkOutDate,
-            guestsCount: guests?.adults + (guests?.children || 0) || guests || 1,
+            guestsCount: guestCount,
             totalPrice,
         };
+
+        if (exceedsGuestLimit) {
+            return;
+        }
 
         try {
             const result = await dispatch(handlePayment(paymentData)).unwrap();
@@ -303,13 +313,21 @@ const CheckoutPage = () => {
                                 <p className="text-destructive text-sm">{error}</p>
                             </div>
                         )}
+                        {exceedsGuestLimit && (
+                            <div className="p-4 bg-destructive/10 border border-destructive/20 rounded-lg">
+                                <p className="text-destructive text-sm">
+                                    This home accommodates up to {item.maxGuests} guests.
+                                    Please update your guest count.
+                                </p>
+                            </div>
+                        )}
 
                         {/* Proceed Button */}
                         <Button
                             size="lg"
-                            className="w-full bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white"
+                            className="w-full bg-linear-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700 text-white"
                             onClick={handleProceedToPayment}
-                            disabled={loading}
+                            disabled={loading || exceedsGuestLimit}
                         >
                             {loading ? (
                                 <span className="flex items-center gap-2">
@@ -350,6 +368,22 @@ const CheckoutPage = () => {
                                     </div>
                                 </div>
                             </div>
+
+                            {type === "listing" && item.amenities?.length > 0 && (
+                                <div className="py-4 border-b">
+                                    <h3 className="font-semibold mb-2">Home amenities</h3>
+                                    <div className="flex flex-wrap gap-2">
+                                        {item.amenities.map((amenity, index) => (
+                                            <Badge
+                                                key={amenity._id || `${amenity.name}-${index}`}
+                                                variant="outline"
+                                            >
+                                                {amenity.name || amenity}
+                                            </Badge>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
 
                             {/* Price Details */}
                             <div className="py-6 border-b">

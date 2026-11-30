@@ -20,10 +20,10 @@ export default function ListingCard({ listing, size = "small" }) {
 
   return (
     <Card
-      className="overflow-hidden border-0 shadow-none gap-3 cursor-pointer hover:opacity-90 transition-opacity"
+      className="overflow-hidden border-0 shadow-none gap-3 cursor-pointer hover:opacity-90 transition-opacity mx-auto"
       onClick={() => navigate(`/room/${listingId}`)}
     >
-      <div className={`relative ${imageSizeClasses[size]}`}>
+      <div className={`relative ${imageSizeClasses[size]} mx-auto`}>
         <img
           src={
             listing.images?.[0]?.url ||
@@ -46,9 +46,6 @@ export default function ListingCard({ listing, size = "small" }) {
             fill={isFav ? "red" : "rgba(0,0,0,0.45)"}
           />
         </button>
-        <div className="absolute top-2 left-2 bg-white text-xs font-medium px-2 py-1 rounded-full">
-          Guest favourite
-        </div>
       </div>
 
       <CardContent className="px-1">

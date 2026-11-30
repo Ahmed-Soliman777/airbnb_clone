@@ -13,13 +13,13 @@ const COOKIE_OPTIONS = {
 const register = async (req, res) => {
   try {
     const { firstName, lastName, email, dob, password } = req.body;
-    if (![firstName, lastName, email, dob, password]) {
+    if (![firstName, lastName, email, dob, password].every(Boolean)) {
       return res.status(400).json({ message: 'First name, last name, email, date of birth, and password are required' });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
     if (await User.findOne({ email: normalizedEmail })) {
-      return res.status(400).json({ message: 'Email already registered' });
+      return res.status(409).json({ message: 'An account with this email already exists.' });
     }
 
     const user = new User({
@@ -36,7 +36,7 @@ const register = async (req, res) => {
       message: 'Account created successfully. Send a verification code to your email to continue.'
     });
   } catch (error) {
-    return res.status(400).json({ message: error.message });
+    return res.status(400).json({ message: 'Unable to create the account. Check the provided details.' });
   }
 };
 
@@ -47,9 +47,10 @@ const login = async (req, res) => {
       return res.status(400).json({ message: 'Email and password are required' });
     }
 
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
+    const user = await User.findOne({ email: email.trim().toLowerCase() })
+      .select('+passwordHash');
     if (!user || !(await user.comparePassword(password))) {
-      return res.status(400).json({ message: 'Invalid email or password' });
+      return res.status(401).json({ message: 'Email or password is incorrect.' });
     }
     if (!user.isVerified) {
       return res.status(403).json({ message: 'Please verify your email before logging in' });
@@ -61,6 +62,7 @@ const login = async (req, res) => {
     const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, { expiresIn: '1d' });
     res.cookie('token', token, COOKIE_OPTIONS);
     return res.status(200).json({
+      message: 'Logged in successfully.',
       token,
       user: {
         _id: user._id,
@@ -73,13 +75,13 @@ const login = async (req, res) => {
       }
     });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: 'Unable to log in right now.' });
   }
 };
 
 const logout = (req, res) => {
   res.clearCookie('token', COOKIE_OPTIONS);
-  return res.status(200).json({ message: 'User logged out successfully' });
+  return res.status(200).json({ message: 'Logged out successfully.' });
 };
 
 const sendResetCode = async (req, res) => {
@@ -89,13 +91,12 @@ const sendResetCode = async (req, res) => {
       return res.status(400).json({ message: 'Email is required' });
     }
     const user = await User.findOne({ email: email.trim().toLowerCase() });
-    if (!user) return res.status(400).json({ message: 'User not found' });
-    if (!user.isVerified) return res.status(400).json({ message: 'User is not verified' });
+    if (!user) return res.status(404).json({ message: 'No account was found with this email.' });
+    if (!user.isVerified) return res.status(403).json({ message: 'Verify your email before resetting your password.' });
 
     const resetCode = crypto.randomBytes(3).toString('hex').toUpperCase();
     user.resetPasswordCode = await bcrypt.hash(resetCode, 10);
     user.resetPasswordExpire = new Date(Date.now() + 30 * 60 * 1000);
-    user.resetPasswordVerified = false;
     await user.save();
 
     const transporter = nodemailer.createTransport({
@@ -113,9 +114,9 @@ const sendResetCode = async (req, res) => {
       text: `Hello ${user.firstName},\n\nYour password reset code is: ${resetCode}\n\nThis code is valid for 30 minutes. If you did not request a reset, ignore this email.\n\nAirbnb Team`
     });
 
-    return res.status(200).json({ message: 'Reset code sent to your email' });
+    return res.status(200).json({ message: 'Password reset code sent successfully.' });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: 'Unable to send a password reset code right now.' });
   }
 };
 
@@ -138,35 +139,43 @@ const verifyResetCode = async (req, res) => {
       return res.status(400).json({ message: 'Invalid or expired code' });
     }
 
-    user.resetPasswordVerified = true;
-    await user.save();
-    return res.status(200).json({ message: 'Code verified, proceed to reset password' });
+    return res.status(200).json({ message: 'Reset code verified. You can now set a new password.' });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: 'Unable to verify the reset code right now.' });
   }
 };
 
 const resetPassword = async (req, res) => {
   try {
-    const { email, newPassword } = req.body;
-    if (typeof email !== 'string' || typeof newPassword !== 'string' || !newPassword) {
-      return res.status(400).json({ message: 'Email and new password are required' });
+    const { email, code, newPassword } = req.body;
+    if (
+      typeof email !== 'string' ||
+      typeof code !== 'string' ||
+      typeof newPassword !== 'string' ||
+      !newPassword
+    ) {
+      return res.status(400).json({ message: 'Email, reset code, and new password are required.' });
     }
 
-    const user = await User.findOne({ email: email.trim().toLowerCase() });
-    if (!user) return res.status(400).json({ message: 'User not found' });
-    if (!user.resetPasswordVerified || !user.resetPasswordExpire || user.resetPasswordExpire < Date.now()) {
-      return res.status(400).json({ message: 'A valid reset code must be verified first' });
+    const user = await User.findOne({ email: email.trim().toLowerCase() })
+      .select('+resetPasswordCode');
+    if (!user) return res.status(404).json({ message: 'No account was found with this email.' });
+    if (
+      !user.resetPasswordCode ||
+      !user.resetPasswordExpire ||
+      user.resetPasswordExpire < Date.now() ||
+      !(await bcrypt.compare(code.trim(), user.resetPasswordCode))
+    ) {
+      return res.status(400).json({ message: 'The reset code is invalid or expired.' });
     }
 
     user.password = newPassword;
     user.resetPasswordCode = undefined;
     user.resetPasswordExpire = undefined;
-    user.resetPasswordVerified = false;
     await user.save();
-    return res.status(200).json({ message: 'Password reset successfully' });
+    return res.status(200).json({ message: 'Password reset successfully.' });
   } catch (error) {
-    return res.status(500).json({ message: error.message });
+    return res.status(500).json({ message: 'Unable to reset the password right now.' });
   }
 };
 

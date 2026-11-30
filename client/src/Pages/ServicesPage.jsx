@@ -5,6 +5,9 @@ import { getAllServices } from "@/store/Slices/serviceSlice";
 import { useEffect, useMemo } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
+import PageBanner from "@/components/sections/PageBanner";
+import serviceBannerImage from "@/assets/service_banner_image_lg.jpg";
+import serviceBannerImageMobile from "@/assets/service_banner_image_sm.jpg";
 
 const ServicesPage = () => {
   const dispatch = useDispatch();
@@ -34,6 +37,12 @@ const ServicesPage = () => {
   if (status === "loading") {
     return (
       <div className="min-h-screen bg-background">
+        <PageBanner
+          image={serviceBannerImage}
+          mobileImage={serviceBannerImageMobile}
+          alt="A memorable service experience"
+          title="Find services for every journey"
+        />
         <div className="container max-w-7xl mx-auto px-4 py-8">
           <Skeleton className="h-12 w-64 mb-8" />
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -52,6 +61,12 @@ const ServicesPage = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageBanner
+        image={serviceBannerImage}
+        mobileImage={serviceBannerImageMobile}
+        alt="A memorable service experience"
+        title="Find services for every journey"
+      />
 
       {/* Content */}
       <main className="container max-w-7xl mx-auto px-4 py-8">

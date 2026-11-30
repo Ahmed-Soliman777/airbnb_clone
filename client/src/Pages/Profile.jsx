@@ -5,6 +5,7 @@ import { BadgeCheck, Check, Image, LockKeyhole, Pencil } from "lucide-react";
 import { setProfile, fetchUserProfile } from "../store/Slices/authslice";
 import { apiUrl } from "../utils/api";
 import { uploadImageToCloudinary } from "../utils/cloudinaryUpload";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const inputClassName =
   "mt-2 h-11 w-full rounded-lg border border-[#b0b0b0] px-3 text-sm text-[#222] outline-none focus:border-[#222] focus:ring-1 focus:ring-[#222]";
@@ -228,7 +229,13 @@ const ProfilePage = () => {
   );
 
   if (loading) {
-    return <p className="mx-auto max-w-5xl px-6 py-16 text-center text-[#717171]">Loading profile...</p>;
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-6 py-16">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-48 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+      </div>
+    );
   }
   if (error) {
     return (

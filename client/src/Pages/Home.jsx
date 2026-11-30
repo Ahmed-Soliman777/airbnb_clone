@@ -6,6 +6,9 @@ import { useSelector, useDispatch } from "react-redux";
 import { GetAllListings } from "@/store/Slices/listingSlice";
 import { fetchRecentlyViewed } from "@/store/Slices/recentlyViewedSlice";
 import { useTranslation } from "react-i18next";
+import PageBanner from "@/components/sections/PageBanner";
+import listingBannerImage from "@/assets/auth-image.png";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const Home = () => {
   const { t } = useTranslation();
@@ -29,6 +32,12 @@ const Home = () => {
 
   return (
     <div>
+      <PageBanner
+        image={listingBannerImage}
+        alt="A welcoming place to stay"
+        title="Stay somewhere worth remembering"
+      />
+
       {/* Recently Viewed Section - Only for logged-in users */}
       {user && recentlyViewed.length > 0 && (
         <section className="w-10/12 py-10 relative mx-auto">
@@ -49,8 +58,14 @@ const Home = () => {
           <h2 className="text-2xl font-semibold">{t("home.popularHomes")}</h2>
         </div>
         {status === "loading" && (
-          <div className="flex justify-center items-center h-96">
-            <div className="loader"></div>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[...Array(8)].map((_, index) => (
+              <div key={index} className="space-y-3">
+                <Skeleton className="aspect-square rounded-xl" />
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-4 w-1/2" />
+              </div>
+            ))}
           </div>
         )}
 

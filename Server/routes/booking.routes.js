@@ -38,17 +38,8 @@ const authorization = require("../middleware/authUser");
  *         application/json:
  *           schema:
  *             type: object
- *             required:
- *               - user
- *               - listing
- *               - checkInDate
- *               - checkOutDate
- *               - guestsCount
- *               - totalPrice
+ *             required: [listing, checkInDate, checkOutDate, guestsCount, totalPrice]
  *             properties:
- *               user:
- *                 type: string
- *                 description: User ID
  *               listing:
  *                 type: string
  *                 description: Listing ID
@@ -66,7 +57,11 @@ const authorization = require("../middleware/authUser");
  *       201:
  *         description: Booking created successfully
  *       400:
- *         description: Bad request
+ *         description: Invalid dates or guest count exceeds the listing capacity
+ *       404:
+ *         description: Listing not found
+ *       409:
+ *         description: Listing unavailable or already booked for these dates
  *       401:
  *         description: Unauthorized
  */
@@ -128,7 +123,7 @@ router.get("/booking/user", authMiddleware, getBookingsForUser);
 router.get(
   "/booking/:id",
   authMiddleware,
-  authorization("guest", "host", "admin"),
+  authorization("guest", "admin"),
   getBookingById
 );
 

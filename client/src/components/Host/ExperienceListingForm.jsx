@@ -68,7 +68,8 @@ const ExperienceListingForm = ({ onBack }) => {
                 return (
                     listingData.pricePerPerson > 0 &&
                     listingData.duration &&
-                    listingData.groupSize?.min > 0
+                    listingData.groupSize?.min > 0 &&
+                    listingData.groupSize?.max >= listingData.groupSize?.min
                 );
             case 5: // Images
                 return (listingData.images?.length || 0) >= 1;
@@ -77,6 +78,8 @@ const ExperienceListingForm = ({ onBack }) => {
         }
     };
     const handleNext = () => {
+        if (!isStepValid()) return;
+
         if (currentStep < steps.length - 1) {
             setCurrentStep((prev) => prev + 1);
         } else {
@@ -162,12 +165,12 @@ const ExperienceListingForm = ({ onBack }) => {
     };
 
     return (
-        <div className="min-h-screen bg-background">
+        <div className="bg-background">
             <div className="border-b bg-card shadow-sm">
                 <div className="container max-w-5xl mx-auto px-6 py-5">
                     <button
                         onClick={onBack}
-                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-[var(--transition-smooth)] group"
+                        className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-(--transition-smooth) group"
                     >
                         <ArrowLeft className="w-5 h-5 group-hover:-translate-x-1 transition-transform duration-300" />
                         <span className="font-medium">Back</span>
@@ -180,7 +183,7 @@ const ExperienceListingForm = ({ onBack }) => {
                     <StepIndicator steps={steps} currentStep={currentStep} />
                 </div>
 
-                <div className="bg-card rounded-xl shadow-[var(--shadow-card)] border border-border p-8 md:p-10 mb-8">
+                <div className="bg-card rounded-xl shadow-(--shadow-card) border border-border p-8 md:p-10 mb-8">
                     {renderStep()}
                 </div>
 

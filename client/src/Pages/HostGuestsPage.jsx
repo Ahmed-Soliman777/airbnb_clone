@@ -25,6 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
     Select,
     SelectContent,
@@ -114,8 +115,16 @@ export default function HostGuestsPage() {
 
     if (status === "loading") {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-background">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+                <Skeleton className="h-10 w-48" />
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    {[...Array(4)].map((_, index) => (
+                        <Skeleton key={index} className="h-24 w-full rounded-xl" />
+                    ))}
+                </div>
+                {[...Array(4)].map((_, index) => (
+                    <Skeleton key={index} className="h-32 w-full rounded-xl" />
+                ))}
             </div>
         );
     }

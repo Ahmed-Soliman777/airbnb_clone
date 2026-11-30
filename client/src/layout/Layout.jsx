@@ -39,19 +39,21 @@ export default function Layout() {
   }, [direction]);
 
   return (
-    <>
+    <div className="app-layout flex min-h-screen flex-col">
       {!hideHeaderFooter && (
         <Navbar
           toggleTranslateModal={toggleTranslateModal}
         />
       )}
 
-      <Outlet />
+      <main className="flex-1">
+        <Outlet />
+      </main>
 
       {!hideHeaderFooter && <Footer />}
 
       {/* GlobalModal with Tailwind transitions */}
       <GlobalModal isOpen={showGlobalModal} closeModal={closeModal} />
-    </>
+    </div>
   );
 }

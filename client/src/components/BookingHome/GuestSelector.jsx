@@ -9,7 +9,15 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { ChevronDown, ChevronUp } from "lucide-react";
-function GuestSelector({ openGuests, setOpenGuests, guests, setGuests }) {
+function GuestSelector({
+  openGuests,
+  setOpenGuests,
+  guests,
+  setGuests,
+  maxGuests,
+}) {
+  const reachedGuestLimit = guests.adults + guests.children >= maxGuests;
+
   return (
     <>
       <Popover open={openGuests} onOpenChange={setOpenGuests}>
@@ -51,6 +59,7 @@ function GuestSelector({ openGuests, setOpenGuests, guests, setGuests }) {
             </div>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-lg hover:bg-gray-100 transition"
                 onClick={() =>
                   setGuests((prev) => ({
@@ -63,11 +72,17 @@ function GuestSelector({ openGuests, setOpenGuests, guests, setGuests }) {
               </button>
               <span className="w-5 text-center">{guests.adults}</span>
               <button
-                className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-lg hover:bg-gray-100 transition"
+                type="button"
+                disabled={reachedGuestLimit}
+                aria-label="Add adult"
+                className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-lg hover:bg-gray-100 transition disabled:opacity-40 disabled:cursor-not-allowed"
                 onClick={() =>
                   setGuests((prev) => ({
                     ...prev,
-                    adults: prev.adults + 1,
+                    adults:
+                      prev.adults + prev.children < maxGuests
+                        ? prev.adults + 1
+                        : prev.adults,
                   }))
                 }
               >
@@ -82,6 +97,7 @@ function GuestSelector({ openGuests, setOpenGuests, guests, setGuests }) {
             </div>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() =>
                   setGuests((prev) => ({
                     ...prev,
@@ -94,13 +110,19 @@ function GuestSelector({ openGuests, setOpenGuests, guests, setGuests }) {
               </button>
               <span className="w-5 text-center">{guests.children}</span>
               <button
+                type="button"
+                disabled={reachedGuestLimit}
+                aria-label="Add child"
                 onClick={() =>
                   setGuests((prev) => ({
                     ...prev,
-                    children: prev.children + 1,
+                    children:
+                      prev.adults + prev.children < maxGuests
+                        ? prev.children + 1
+                        : prev.children,
                   }))
                 }
-                className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-lg hover:bg-gray-100 transition"
+                className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-lg hover:bg-gray-100 transition disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 +
               </button>
@@ -113,6 +135,7 @@ function GuestSelector({ openGuests, setOpenGuests, guests, setGuests }) {
             </div>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() =>
                   setGuests((prev) => ({
                     ...prev,
@@ -125,6 +148,7 @@ function GuestSelector({ openGuests, setOpenGuests, guests, setGuests }) {
               </button>
               <span className="w-5 text-center">{guests.infants}</span>
               <button
+                type="button"
                 onClick={() =>
                   setGuests((prev) => ({
                     ...prev,
@@ -183,6 +207,7 @@ function GuestSelector({ openGuests, setOpenGuests, guests, setGuests }) {
             </div>
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={() =>
                   setGuests((prev) => ({
                     ...prev,
@@ -195,6 +220,7 @@ function GuestSelector({ openGuests, setOpenGuests, guests, setGuests }) {
               </button>
               <span className="w-5 text-center">{guests.pets}</span>
               <button
+                type="button"
                 onClick={() =>
                   setGuests((prev) => ({ ...prev, pets: prev.pets + 1 }))
                 }
@@ -205,11 +231,13 @@ function GuestSelector({ openGuests, setOpenGuests, guests, setGuests }) {
             </div>
           </div>
           <div className="text-xs">
-            This place has a maximum of 1 guest, not including infants. Pets
-            aren't allowed.
+            This place accommodates up to {maxGuests} guest
+            {maxGuests === 1 ? "" : "s"}, not including infants. Pets aren't
+            allowed.
           </div>
           <div className="flex justify-end mt-4">
             <button
+              type="button"
               className="border-none right-0 underline cursor-pointer hover:bg-stone-50 p-2 rounded-lg"
               onClick={() => setOpenGuests(false)}
             >

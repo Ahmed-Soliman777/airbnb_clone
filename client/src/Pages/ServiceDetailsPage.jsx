@@ -11,10 +11,7 @@ import { toast } from "sonner";
 import {
     ArrowLeft,
     Star,
-    Clock,
     MapPin,
-    Share,
-    Heart,
     Check,
     MessageCircle,
     Calendar as CalendarIcon,
@@ -34,7 +31,6 @@ const ServiceDetailsPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const dispatch = useDispatch();
-    // const { toast } = useToast();
     const { service, status } = useSelector((state) => state.service);
 
     const [selectedDate, setSelectedDate] = useState(null);
@@ -77,7 +73,7 @@ const ServiceDetailsPage = () => {
             <div className="min-h-screen bg-background">
                 <div className="container max-w-6xl mx-auto px-4 py-8">
                     <Skeleton className="h-8 w-32 mb-6" />
-                    <Skeleton className="aspect-[16/9] rounded-xl mb-8" />
+                    <Skeleton className="aspect-video rounded-xl mb-8" />
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                         <div className="lg:col-span-2 space-y-6">
                             <Skeleton className="h-10 w-3/4" />
@@ -111,16 +107,6 @@ const ServiceDetailsPage = () => {
 
 
     const handleReserve = () => {
-        if (!document.cookie) {
-            toast({
-                title: "Login Required",
-                description: "Please login to make a reservation.",
-                variant: "destructive",
-            });
-            navigate("/login");
-            return;
-        }
-
         if (!selectedDate || !selectedTime) {
             toast.error("Please select both date and time");
             return;
@@ -162,7 +148,7 @@ const ServiceDetailsPage = () => {
                 <div className="grid grid-cols-4 gap-2 rounded-xl overflow-hidden">
                     {images && images.length > 0 ? (
                         <>
-                            <div className="col-span-4 md:col-span-2 md:row-span-2 aspect-[4/3] md:aspect-auto">
+                            <div className="col-span-4 md:col-span-2 md:row-span-2 aspect-4/3 md:aspect-auto">
                                 <img
                                     src={images[0].url}
                                     alt={title}
@@ -170,7 +156,7 @@ const ServiceDetailsPage = () => {
                                 />
                             </div>
                             {images.slice(1, 5).map((img, index) => (
-                                <div key={index} className="hidden md:block aspect-[4/3]">
+                                <div key={index} className="hidden md:block aspect-4/3">
                                     <img
                                         src={img.url}
                                         alt={`${title} ${index + 2}`}
@@ -180,7 +166,7 @@ const ServiceDetailsPage = () => {
                             ))}
                         </>
                     ) : (
-                        <div className="col-span-4 aspect-[16/9] bg-muted rounded-xl flex items-center justify-center">
+                        <div className="col-span-4 aspect-video bg-muted rounded-xl flex items-center justify-center">
                             <p className="text-muted-foreground">No images available</p>
                         </div>
                     )}
@@ -415,7 +401,7 @@ const ServiceDetailsPage = () => {
                             </div>
 
                             <Button
-                                className="w-full mb-4 bg-gradient-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700"
+                                className="w-full mb-4 bg-linear-to-r from-rose-500 to-pink-600 hover:from-rose-600 hover:to-pink-700"
                                 size="lg"
                                 onClick={handleReserve}
                                 disabled={!selectedDate || !selectedTime}

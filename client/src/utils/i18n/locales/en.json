@@ -5,7 +5,31 @@
     "services": "Services",
     "host": "Become a host",
     "new": "New",
-    "startSearch": "Start your search"
+    "startSearch": "Start your search",
+    "menu": {
+      "account": "Account",
+      "trips": "Trips",
+      "wishlists": "Wishlists",
+      "logOut": "Log out",
+      "loggingOut": "Logging out...",
+      "logoutFailed": "Logout failed",
+      "signUp": "Sign up",
+      "logIn": "Log in",
+      "roamYourHome": "Roam your home",
+      "helpCenter": "Help center",
+      "openMenu": "Open menu",
+      "openAccountMenu": "Open account menu",
+      "menu": "Menu"
+    }
+  },
+  "mobileSearch": {
+    "categories": "Search categories",
+    "where": "Where?",
+    "when": "When",
+    "who": "Who",
+    "clearAll": "Clear all",
+    "search": "Search",
+    "close": "Close search"
   },
   "profile": {
     "uploadPhoto": "Upload photo",

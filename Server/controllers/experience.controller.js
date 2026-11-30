@@ -90,13 +90,14 @@ const createExperience = async (req, res) => {
 
     res.status(201).json({
       success: true,
+      message: "Experience created successfully.",
       data: experience,
     });
   } catch (error) {
     console.error("Error creating experience:", error);
-    res.status(400).json({
+    res.status(error.name === "ValidationError" || error.name === "CastError" ? 400 : 500).json({
       success: false,
-      message: error.message,
+      message: "Unable to create the experience. Check the provided details.",
     });
   }
 };
@@ -125,13 +126,47 @@ const getExperiences = async (req, res) => {
 
     // Price range filter
     if (priceRange) {
-      const [minPrice, maxPrice] = JSON.parse(priceRange);
+      let range;
+      try {
+        range = JSON.parse(priceRange);
+      } catch {
+        return res.status(400).json({
+          success: false,
+          message: "Price range must be a valid pair of numbers.",
+        });
+      }
+      if (
+        !Array.isArray(range) ||
+        range.length !== 2 ||
+        range.some((value) => !Number.isFinite(Number(value))) ||
+        Number(range[0]) > Number(range[1])
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Price range must be a valid pair of numbers.",
+        });
+      }
+      const [minPrice, maxPrice] = range.map(Number);
       query.pricePerPerson = { $gte: minPrice, $lte: maxPrice };
     }
 
     // Categories filter
     if (categories) {
-      const categoryArray = JSON.parse(categories);
+      let categoryArray;
+      try {
+        categoryArray = JSON.parse(categories);
+      } catch {
+        return res.status(400).json({
+          success: false,
+          message: "Categories must be a valid list.",
+        });
+      }
+      if (!Array.isArray(categoryArray)) {
+        return res.status(400).json({
+          success: false,
+          message: "Categories must be a valid list.",
+        });
+      }
       if (categoryArray.length > 0) {
         query.experienceType = { $in: categoryArray };
       }
@@ -152,6 +187,7 @@ const getExperiences = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: "Experiences retrieved successfully.",
       count: experiences.length,
       total,
       totalPages: Math.ceil(total / limit),
@@ -161,7 +197,7 @@ const getExperiences = async (req, res) => {
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Unable to retrieve experiences.",
     });
   }
 };
@@ -185,139 +221,17 @@ const getExperience = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: "Experience retrieved successfully.",
       data: experience,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Unable to retrieve the experience.",
     });
   }
 };
 
-// @desc    Update experience
-// @route   PUT /api/experiences/:id
-// @access  Private
-// const updateExperience = async (req, res) => {
-//   try {
-//     let experience = await Experience.findById(req.params.id);
-//     if (!experience)
-//       return res
-//         .status(404)
-//         .json({ success: false, message: "Experience not found" });
-
-//     if (experience.host.toString() !== req.user._id.toString()) {
-//       return res.status(403).json({
-//         success: false,
-//         message: "Not authorized to update this experience",
-//       });
-//     }
-
-//     const {
-//       title,
-//       description,
-//       experienceType,
-//       street,
-//       city,
-//       country,
-//       coordinates,
-//       pricePerPerson,
-//       duration,
-//       groupSize,
-//       schedule,
-//       ageRequirement,
-//       fitnessLevel,
-//       requirements,
-//       inclusions,
-//       status,
-//     } = req.body;
-
-//     // Parse JSON strings if they exist
-//     const parsedGroupSize = groupSize
-//       ? JSON.parse(groupSize)
-//       : experience.groupSize;
-//     const parsedSchedule = schedule
-//       ? JSON.parse(schedule)
-//       : experience.schedule;
-//     const parsedRequirements = requirements
-//       ? JSON.parse(requirements)
-//       : experience.requirements;
-//     const parsedInclusions = inclusions
-//       ? JSON.parse(inclusions)
-//       : experience.inclusions;
-//     const parsedCoordinates = coordinates
-//       ? JSON.parse(coordinates)
-//       : experience.location?.coordinates;
-//     let location = experience.location;
-//     if (street) location.street = street;
-//     if (city) location.city = city;
-//     if (country) location.country = country;
-
-//     if (coordinates) {
-//       const parsedCoordinates = JSON.parse(coordinates);
-
-//       if (parsedCoordinates.lat !== undefined) location.coordinates.lat = parsedCoordinates.lat;
-
-//       if (parsedCoordinates.lng !== undefined) location.coordinates.lng = parsedCoordinates.lng;
-//     }
-//     let uploadedImages = experience.images;
-
-//     // Images
-//     // Remove deleted images
-//     // parsing string to json
-//     const parseIfString = (value) => {
-//       if (typeof value === "string") {
-//         try {
-//           return JSON.parse(value);
-//         } catch {
-//           return value;
-//         }
-//       }
-//       return value;
-//     };
-//     /* ---------- REMOVE IMAGES ---------- */
-//     if (req.body.removedImages) {
-//       const removedImages = Array.isArray(parseIfString(req.body.removedImages))
-//         ? parseIfString(req.body.removedImages)
-//         : [];
-//       experience.images = experience.images.filter(
-//         img => !removedImages.includes(img._id.toString())
-//       );
-//     }
-
-//     /* ---------- ADD NEW IMAGES ---------- */
-//     experience = await Experience.findByIdAndUpdate(
-//       req.params.id,
-//       {
-//         title,
-//         description,
-//         experienceType,
-//         location: {
-//           street: street || experience.location?.street,
-//           city: city || experience.location?.city,
-//           country: country || experience.location?.country,
-//           coordinates: parsedCoordinates,
-//         },
-//         pricePerPerson,
-//         duration,
-//         groupSize: parsedGroupSize,
-//         schedule: parsedSchedule,
-//         ageRequirement,
-//         fitnessLevel,
-//         requirements: parsedRequirements,
-//         images: experience.images,
-//         inclusions: parsedInclusions,
-//         status,
-//       },
-//       { new: true, runValidators: true }
-//     );
-
-//     res.status(200).json({ success: true, data: experience });
-//   } catch (error) {
-//     console.error("Error updating experience:", error);
-//     res.status(400).json({ success: false, message: error.message });
-//   }
-// };
 const updateExperience = async (req, res) => {
   try {
 
@@ -430,13 +344,14 @@ const updateExperience = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: "Experience updated successfully.",
       data: updatedExperience,
     });
   } catch (error) {
     console.error("Error updating experience:", error);
-    res.status(400).json({
+    res.status(error.name === "ValidationError" || error.name === "CastError" || error instanceof SyntaxError ? 400 : 500).json({
       success: false,
-      message: error.message,
+      message: "Unable to update the experience. Check the provided details.",
     });
   }
 };
@@ -471,12 +386,12 @@ const deleteExperience = async (req, res) => {
 
     res.status(200).json({
       success: true,
-      message: "Experience deleted successfully",
+      message: "Experience deleted successfully.",
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Unable to delete the experience.",
     });
   }
 };
@@ -492,13 +407,14 @@ const getHostExperiences = async (req, res) => {
 
     res.status(200).json({
       success: true,
+      message: "Your experiences were retrieved successfully.",
       count: experiences.length,
       data: experiences,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Unable to retrieve your experiences.",
     });
   }
 };
@@ -558,9 +474,13 @@ const getExperienceStats = async (req, res) => {
       lastMonthDeleted
     };
 
-    res.status(200).json({ success: true, data: stats });
+    res.status(200).json({
+      success: true,
+      message: "Experience statistics retrieved successfully.",
+      data: stats
+    });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Unable to retrieve experience statistics." });
   }
 };
 

@@ -1,7 +1,5 @@
 const mongoose = require("mongoose");
 const Amenities = require("./Amenities.model.js");
-const User = require("./User.model.js");
-const Review = require("./Review.model.js");
 
 /// Listing Schema
 const listingSchema = new mongoose.Schema(

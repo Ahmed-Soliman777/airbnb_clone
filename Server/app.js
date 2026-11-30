@@ -23,6 +23,7 @@ const serviceRoutes = require("./routes/service.routes");
 const recentlyViewedRoute = require("./routes/recentlyViewed.routes");
 const reportRoute = require("./routes/report.routes");
 const uploadRoutes = require("./routes/upload.routes");
+const User = require("./models/User.model");
 
 const app = express();
 const server = http.createServer(app);
@@ -99,21 +100,28 @@ app.get("/api", (req, res) => {
 // MongoDB connection
 mongoose
   .connect(process.env.MONGODB_URL)
-  .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.log("MongoDB connection error:", err));
+  .then(async () => {
+    console.log("MongoDB connected");
+    server.listen(port, () => {
+      console.log("Server is running without any issues");
+    });
+  })
+  .catch((err) => {
+    console.error("MongoDB initialization failed:", err);
+    process.exitCode = 1;
+  });
 
 // Error handling for unknown routes
 app.use((req, res) => {
-  res.status(404).json({ message: "Route not found" });
+  res.status(404).json({ success: false, message: "The requested endpoint was not found." });
 });
 
 // Global error handler
 app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ message: "Server error", error: err.message });
-});
-
-// Start server
-server.listen(port, () => {
-  console.log(`Server is running without any issues`);
+  console.error(err);
+  const statusCode = err.status || err.statusCode || 500;
+  res.status(statusCode).json({
+    success: false,
+    message: statusCode < 500 ? "The request could not be completed. Check the provided details." : "An unexpected server error occurred."
+  });
 });

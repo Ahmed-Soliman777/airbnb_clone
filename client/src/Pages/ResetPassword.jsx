@@ -1,14 +1,16 @@
 import { useForm } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { clearResetEmail } from "../store/Slices/authslice";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 export default function ResetPassword() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { state } = useLocation();
 
   const { resetEmail } = useSelector((state) => state.auth);
+  const resetCode = state?.resetCode;
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
@@ -31,6 +33,7 @@ export default function ResetPassword() {
         credentials: "include",
         body: JSON.stringify({
           email: resetEmail,
+          code: resetCode,
           newPassword: data.newPassword,
         }),
       });
@@ -56,9 +59,9 @@ export default function ResetPassword() {
           Reset Password
         </h2>
 
-        {!resetEmail && (
+        {(!resetEmail || !resetCode) && (
           <p className="text-center text-red-600 mb-4">
-            You cannot reset password without verification.
+            Verify your reset code before setting a new password.
           </p>
         )}
 
@@ -78,7 +81,7 @@ export default function ResetPassword() {
                 },
               })}
               placeholder="Enter new password"
-              disabled={!resetEmail}
+              disabled={!resetEmail || !resetCode}
             />
             {errors.newPassword && (
               <p className="text-red-500 text-xs">
@@ -98,7 +101,7 @@ export default function ResetPassword() {
                   value === watch("newPassword") || "Passwords don't match",
               })}
               placeholder="Confirm new password"
-              disabled={!resetEmail}
+              disabled={!resetEmail || !resetCode}
             />
             {errors.confirmPassword && (
               <p className="text-red-500 text-xs">
@@ -117,7 +120,7 @@ export default function ResetPassword() {
 
           <button
             type="submit"
-            disabled={loading || !resetEmail}
+            disabled={loading || !resetEmail || !resetCode}
             className="w-full bg-black text-white py-2 rounded-md disabled:opacity-50 hover:bg-gray-900"
           >
             {loading ? "Saving..." : "Reset Password"}

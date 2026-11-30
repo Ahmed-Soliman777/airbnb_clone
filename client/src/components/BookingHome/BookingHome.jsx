@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   differenceInDays,
@@ -10,6 +10,7 @@ import {
 import DateSelector from "./DateSelector";
 import GuestSelector from "./GuestSelector";
 import { useSelector } from "react-redux";
+import { isListingStayBookable } from "@/utils/listingAvailability";
 
 function BookingHome({ listing, date, setDate, bookedDates }) {
   const { loading, error } = useSelector((state) => state.payment);
@@ -22,6 +23,33 @@ function BookingHome({ listing, date, setDate, bookedDates }) {
     infants: 0,
     pets: 0,
   });
+  const maxGuests = Math.max(1, Number(listing?.maxGuests) || 1);
+  const totalGuests = guests.adults + guests.children;
+  const stayBookable = isListingStayBookable(
+    date?.from,
+    date?.to,
+    listing?.availability,
+    bookedDates
+  );
+
+  useEffect(() => {
+    setGuests((currentGuests) => {
+      const adults = Math.min(currentGuests.adults, maxGuests);
+      const children = Math.min(
+        currentGuests.children,
+        maxGuests - adults
+      );
+
+      if (
+        adults === currentGuests.adults &&
+        children === currentGuests.children
+      ) {
+        return currentGuests;
+      }
+
+      return { ...currentGuests, adults, children };
+    });
+  }, [listing?._id, maxGuests]);
 
   const nights =
     date?.from && date?.to ? differenceInDays(date.to, date.from) : 0;
@@ -40,7 +68,18 @@ function BookingHome({ listing, date, setDate, bookedDates }) {
         setDate({ from: range.from, to: undefined });
       else if (isBefore(range.to, range.from))
         setDate({ from: range.from, to: undefined });
-      else setDate(range);
+      else if (
+        isListingStayBookable(
+          range.from,
+          range.to,
+          listing?.availability,
+          bookedDates
+        )
+      ) {
+        setDate(range);
+      } else {
+        setDate({ from: range.from, to: undefined });
+      }
     }
   };
 
@@ -83,6 +122,7 @@ function BookingHome({ listing, date, setDate, bookedDates }) {
             handleSelect={handleSelect}
             setDate={setDate}
             bookedDates={bookedDates}
+            availability={listing?.availability}
           />
         </div>
 
@@ -91,6 +131,7 @@ function BookingHome({ listing, date, setDate, bookedDates }) {
           setOpenGuests={setOpenGuests}
           guests={guests}
           setGuests={setGuests}
+          maxGuests={maxGuests}
         />
       </div>
 
@@ -105,7 +146,14 @@ function BookingHome({ listing, date, setDate, bookedDates }) {
 
       <button
         onClick={handleReserve}
-        disabled={loading || !date?.from || !date?.to || !listing}
+        disabled={
+          loading ||
+          !date?.from ||
+          !date?.to ||
+          !listing ||
+          !stayBookable ||
+          totalGuests > maxGuests
+        }
         className="w-80 rounded-full shadow text-center cursor-pointer text-lg flex justify-center mx-auto my-4 py-3 bg-linear-to-r from-rose-600 to-pink-600 font-semibold text-white disabled:opacity-50"
       >
         {loading

@@ -136,20 +136,20 @@ router.get("/listings/search", searchListings);
  * @swagger
  * /listings/host/my-listings:
  *   get:
- *     summary: Get all listings for the authenticated host
+ *     summary: Get all listings published by the authenticated user
  *     tags: [Listings]
  *     security:
  *       - bearerAuth: []
  *     responses:
  *       200:
- *         description: List of host's listings
+ *         description: The user's listings
  *       401:
  *         description: Unauthorized
  */
 router.get(
   "/listings/host/my-listings",
   protect, // Ensure 'protect' middleware is used to populate req.user
-  authenticateUser(["host", "admin"]),
+  authenticateUser(["guest", "admin"]),
   getHostListings
 );
 
@@ -178,7 +178,7 @@ router.get("/listings/:id", getListingById);
  * @swagger
  * /listings:
  *   post:
- *     summary: Create a new listing (host/admin)
+ *     summary: Create a new listing (guest/admin)
  *     tags: [Listings]
  *     security:
  *       - bearerAuth: []
@@ -239,7 +239,7 @@ router.get("/listings/:id", getListingById);
 router.post(
   "/listings",
   protect,
-  authenticateUser(["host", "admin"]),
+  authenticateUser(["guest", "admin"]),
   createListing
 );
 
@@ -247,7 +247,7 @@ router.post(
  * @swagger
  * /listings/{id}:
  *   put:
- *     summary: Update a listing by ID (host/admin)
+ *     summary: Update a listing by ID (owner/admin)
  *     tags: [Listings]
  *     security:
  *       - bearerAuth: []
@@ -299,7 +299,7 @@ router.post(
 router.put(
   "/listings/:id",
   protect,
-  authenticateUser(["host", "admin"]),
+  authenticateUser(["guest", "admin"]),
   updateListing
 );
 
@@ -307,7 +307,7 @@ router.put(
  * @swagger
  * /listings/{id}:
  *   patch:
- *     summary: Update a listing by ID (host/admin)
+ *     summary: Update a listing by ID (owner/admin)
  *     tags: [Listings]
  *     security:
  *       - bearerAuth: []
@@ -359,7 +359,7 @@ router.put(
 router.patch(
   "/listings/:id",
   protect,
-  authenticateUser(["host", "admin"]),
+  authenticateUser(["guest", "admin"]),
   updateListing
 );
 
@@ -367,7 +367,7 @@ router.patch(
  * @swagger
  * /listings/{id}:
  *   delete:
- *     summary: Delete a listing by ID (host/admin)
+ *     summary: Delete a listing by ID (owner/admin)
  *     tags: [Listings]
  *     security:
  *       - bearerAuth: []
@@ -389,7 +389,7 @@ router.patch(
 router.delete(
   "/listings/:id",
   protect,
-  authenticateUser(["host", "admin"]),
+  authenticateUser(["guest", "admin"]),
   deleteListing
 );
 

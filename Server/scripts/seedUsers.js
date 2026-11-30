@@ -6,7 +6,7 @@ const User = require('../models/User.model');
 
 const accountDefinitions = [
   { prefix: 'INITIAL_ADMIN', role: 'admin' },
-  { prefix: 'INITIAL_HOST', role: 'host' },
+  { prefix: 'INITIAL_HOST', role: 'guest' },
 ];
 
 const getSeedAccounts = () => {

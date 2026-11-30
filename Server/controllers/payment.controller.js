@@ -3,9 +3,8 @@ const Booking = require("../models/Booking.model");
 const Listing = require("../models/Listing.model");
 const Service = require("../models/Service.model");
 const Experience = require("../models/Experience.model");
+const { validateListingBooking } = require("../services/bookingValidation.js");
 const stripe = require("stripe")(process.env.STRIP_SECRET_KEY);
-
-const jwt = require("jsonwebtoken");
 
 // CREATE A TRANSACTION PROFILE FOR A USER (if not exists)
 async function handleCreateTransactions(req, res) {
@@ -19,6 +18,12 @@ async function handleCreateTransactions(req, res) {
     if (!userId) {
       return res.status(400).json({ message: "Missing userId" });
     }
+    if (
+      req.user.role !== "admin" &&
+      userId.toString() !== req.user._id.toString()
+    ) {
+      return res.status(403).json({ message: "You can only create your own transaction profile." });
+    }
 
     // Check if transaction profile already exists for this user
     let transactionProfile = await transactionModel.findOne({ User: userId });
@@ -29,9 +34,12 @@ async function handleCreateTransactions(req, res) {
       });
     }
 
-    res.status(201).json(transactionProfile);
+    res.status(201).json({
+      message: "Transaction profile retrieved or created successfully.",
+      data: transactionProfile
+    });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to create the transaction profile." });
   }
 }
 
@@ -48,28 +56,36 @@ async function handleGetTransactions(req, res) {
       .populate("User", "name email") // populate user info
       .populate("transactions"); // populate reservations
 
-    res.status(200).json(transactions);
+    res.status(200).json({
+      message: "Transactions retrieved successfully.",
+      data: transactions
+    });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to retrieve transactions." });
   }
 }
 
 // HANDLE STRIPE PAYMENT + RESERVATION CREATION
 async function handlePayment(req, res) {
-
-
-
-  const token = req.cookies?.token;
-  if (!token) {
-    return res.status(401).json({ message: "Unauthorized: No token" });
-  }
-
-  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-  const userId = decoded.userId;
-
   try {
+    const userId = req.user._id;
     const { listing, service, experience, checkInDate, checkOutDate, guestsCount, totalPrice } =
       req.body;
+
+    let validatedBooking = {};
+    if (listing) {
+      validatedBooking = await validateListingBooking({
+        listingId: listing,
+        checkInDate,
+        checkOutDate,
+        guestsCount,
+      });
+      if (validatedBooking.message) {
+        return res
+          .status(validatedBooking.status)
+          .json({ message: validatedBooking.message });
+      }
+    }
 
     //  Create Stripe Checkout Session
     const session = await stripe.checkout.sessions.create({
@@ -94,9 +110,9 @@ async function handlePayment(req, res) {
       listing,
       service,
       experience,
-      checkInDate,
-      checkOutDate,
-      guestsCount,
+      checkInDate: validatedBooking.checkInDate || checkInDate,
+      checkOutDate: validatedBooking.checkOutDate || checkOutDate,
+      guestsCount: validatedBooking.guestsCount || guestsCount,
       totalPrice,
       status: "pending",
       stripeSessionId: session.id,
@@ -116,12 +132,13 @@ async function handlePayment(req, res) {
 
     // Send Stripe Checkout link back to frontend
     res.status(200).json({
+      message: "Checkout session created successfully.",
       checkoutUrl: session.url,
       bookingId: booking._id,
     });
 
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to start checkout. Please try again." });
   }
 }
 
@@ -167,7 +184,7 @@ async function verifyPayment(req, res) {
       });
     }
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to verify the payment right now." });
   }
 }
 
@@ -202,10 +219,11 @@ async function getHostPayments(req, res) {
 
     res.status(200).json({
       success: true,
+      message: "Your hosted-content payments were retrieved successfully.",
       data: bookings
     });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    res.status(500).json({ message: "Unable to retrieve your hosted-content payments." });
   }
 }
 

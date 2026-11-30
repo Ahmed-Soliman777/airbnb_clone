@@ -73,7 +73,7 @@ const ExperienceSearchPage = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
             {[...Array(count)].map((_, i) => (
                 <div key={i} className="space-y-3">
-                    <Skeleton className="aspect-[4/3] rounded-xl" />
+                    <Skeleton className="aspect-4/3 rounded-xl" />
                     <div className="space-y-2">
                         <Skeleton className="h-4 w-3/4" />
                         <Skeleton className="h-4 w-1/2" />
@@ -146,24 +146,20 @@ const ExperienceSearchPage = () => {
 
                         {/* Load more button */}
                         {hasMore && (
-                            <div className="mt-8 flex justify-center">
-                                <Button
-                                    onClick={handleLoadMore}
-                                    disabled={isLoading}
-                                    variant="outline"
-                                    size="lg"
-                                    className="min-w-[200px]"
-                                >
-                                    {isLoading ? (
-                                        <span className="flex items-center gap-2">
-                                            <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></span>
-                                            Loading...
-                                        </span>
-                                    ) : (
-                                        `Load more (${searchResults.length} of ${searchTotal})`
-                                    )}
-                                </Button>
-                            </div>
+                            isLoading ? (
+                                <div className="mt-8">{renderSkeletons(5)}</div>
+                            ) : (
+                                <div className="mt-8 flex justify-center">
+                                    <Button
+                                        onClick={handleLoadMore}
+                                        variant="outline"
+                                        size="lg"
+                                        className="min-w-[200px]"
+                                    >
+                                        {`Load more (${searchResults.length} of ${searchTotal})`}
+                                    </Button>
+                                </div>
+                            )
                         )}
                     </>
                 )}

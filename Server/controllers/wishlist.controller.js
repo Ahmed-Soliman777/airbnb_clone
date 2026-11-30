@@ -13,10 +13,10 @@ const getWishlists = async (req, res) => {
       })
       .sort({ createdAt: -1 });
 
-    res.json({ collections });
+    res.status(200).json({ message: "Wishlists retrieved successfully.", collections });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Unable to retrieve wishlists." });
   }
 };
 
@@ -41,10 +41,10 @@ const getCollection = async (req, res) => {
       return res.status(404).json({ message: "Collection not found" });
     }
 
-    res.json({ collection });
+    res.status(200).json({ message: "Wishlist collection retrieved successfully.", collection });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Unable to retrieve the wishlist collection." });
   }
 };
 
@@ -70,8 +70,8 @@ const toggleListing = async (req, res) => {
         { $pull: { listings: listingId } }
       );
 
-      return res.json({
-        message: "Removed from wishlist",
+      return res.status(200).json({
+        message: "Listing removed from wishlist successfully.",
         action: "removed",
         isSaved: false,
       });
@@ -86,15 +86,15 @@ const toggleListing = async (req, res) => {
       })
       .sort({ createdAt: -1 });
 
-    return res.json({
-      message: "Need to create or select collection",
+    return res.status(200).json({
+      message: "Select a wishlist collection to save this listing.",
       action: "needCollection",
       isSaved: false,
       collections: allCollections,
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Unable to update the wishlist." });
   }
 };
 
@@ -120,14 +120,15 @@ const createWishlist = async (req, res) => {
     });
 
     res.status(201).json({
-      message: "Collection created and listing added",
+      message: "Wishlist collection created and listing added successfully.",
       collection,
       action: "added",
       isSaved: true,
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    const statusCode = err.name === "ValidationError" || err.name === "CastError" ? 400 : 500;
+    res.status(statusCode).json({ message: "Unable to create the wishlist collection." });
   }
   // } catch (err) {
   //   if (err.code === 11000) {
@@ -174,15 +175,15 @@ const addToWishlist = async (req, res) => {
       select: "title images pricePerNight ratingAvg address",
     });
 
-    res.json({
-      message: "Added to collection",
+    res.status(200).json({
+      message: "Listing added to the wishlist collection successfully.",
       collection,
       action: "added",
       isSaved: true,
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Unable to add the listing to the wishlist." });
   }
 };
 
@@ -207,10 +208,10 @@ const removeFromWishlist = async (req, res) => {
     );
     await collection.save();
 
-    res.json({ message: "Removed from collection" });
+    res.status(200).json({ message: "Listing removed from the wishlist collection successfully." });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Unable to remove the listing from the wishlist." });
   }
 };
 
@@ -230,10 +231,10 @@ const deleteWishlistList = async (req, res) => {
     }
 
     await collection.deleteOne();
-    res.json({ message: "Collection deleted" });
+    res.status(200).json({ message: "Wishlist collection deleted successfully." });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Unable to delete the wishlist collection." });
   }
 };
 
@@ -249,13 +250,14 @@ const getListsContainingListing = async (req, res) => {
       listings: listingId,
     }).select("_id name");
 
-    res.json({
+    res.status(200).json({
+      message: "Wishlist collections containing the listing were retrieved successfully.",
       isSaved: collections.length > 0,
       collections,
     });
   } catch (err) {
     console.error(err);
-    res.status(500).json({ message: "Server error" });
+    res.status(500).json({ message: "Unable to check saved wishlist collections." });
   }
 };
 

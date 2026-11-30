@@ -22,7 +22,6 @@ import {
     Calendar,
     MapPin,
     Users,
-    Clock,
     XCircle,
     CalendarCheck,
     CalendarX,
@@ -32,7 +31,6 @@ import { format, isPast, isFuture } from "date-fns";
 const ReservationsPage = () => {
     const dispatch = useDispatch();
     const { bookings, status } = useSelector((state) => state.booking);
-    const { user } = useSelector((state) => state.auth);
 
     useEffect(() => {
         dispatch(fetchUserBookings());
@@ -41,16 +39,9 @@ const ReservationsPage = () => {
     const handleCancelBooking = async (bookingId) => {
         try {
             await dispatch(cancelBooking(bookingId)).unwrap();
-            toast({
-                title: "Reservation Cancelled",
-                description: "Your reservation has been cancelled successfully.",
-            });
+            toast("Your reservation has been cancelled successfully.");
         } catch (error) {
-            toast({
-                title: "Error",
-                description: error || "Failed to cancel reservation.",
-                variant: "destructive",
-            });
+            toast.error("Failed to cancel reservation.");
         }
     };
 
@@ -80,7 +71,6 @@ const ReservationsPage = () => {
 
         // Determine the actual item booked
         const item = listing || service || experience;
-        const itemType = listing ? 'listing' : service ? 'service' : 'experience';
 
         const isUpcoming = isFuture(new Date(checkInDate)) && status !== "cancelled";
 

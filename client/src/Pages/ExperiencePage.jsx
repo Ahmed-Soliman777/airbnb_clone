@@ -7,6 +7,9 @@ import CityCarouselSection from "@/components/sections/CityCarouselSection";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Search, ArrowLeft } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import PageBanner from "@/components/sections/PageBanner";
+import experienceBannerImage from "@/assets/experience_banner_image.jpg";
+import experienceBannerImageMobile from "@/assets/experience_banner_image_sm.jpg";
 
 const ExperiencesPage = () => {
   const dispatch = useDispatch();
@@ -36,6 +39,12 @@ const ExperiencesPage = () => {
   if (status === "loading") {
     return (
       <div className="min-h-screen bg-background">
+        <PageBanner
+          image={experienceBannerImage}
+          mobileImage={experienceBannerImageMobile}
+          alt="A remarkable travel experience"
+          title="Make your trip unforgettable"
+        />
         <div className="container max-w-7xl mx-auto px-4 py-8">
           <Skeleton className="h-12 w-64 mb-8" />
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
@@ -54,6 +63,12 @@ const ExperiencesPage = () => {
 
   return (
     <div className="min-h-screen bg-[#fefefe]">
+      <PageBanner
+        image={experienceBannerImage}
+        mobileImage={experienceBannerImageMobile}
+        alt="A remarkable travel experience"
+        title="Make your trip unforgettable"
+      />
 
       {/* Content */}
       <main className="container max-w-7xl mx-auto px-4 py-8">

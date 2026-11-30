@@ -81,11 +81,6 @@ tr.mat-row:hover {
   color: #1565c0;
 }
 
-.role-chip.host {
-  background: #e8f5e9;
-  color: #2e7d32;
-}
-
 /* 🔹 FOOTER */
 .footer-card {
   border-radius: 20px;
