@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import ServiceTypeSelection from "@/components/host/ServiceTypeSelection";
-import HomeListingForm from "@/components/host/HomeListingForm";
-import ExperienceListingForm from "@/components/host/ExperienceListingForm";
-import ServiceListingForm from "@/components/host/ServiceListingForm";
+import ServiceTypeSelection from "@/components/Host/ServiceTypeSelection";
+import HomeListingForm from "@/components/Host/HomeListingForm";
+import ExperienceListingForm from "@/components/Host/ExperienceListingForm";
+import ServiceListingForm from "@/components/Host/ServiceListingForm";
 import { Button } from "@/components/ui/button";
 import { LayoutDashboard, Wallet, Users } from "lucide-react";
 
