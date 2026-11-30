@@ -1,31 +1,45 @@
 import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { io } from "socket.io-client";
-import { getCookie } from "../utils/cookies";
+import { useMessagesSocket } from "@/components/Messages/MessageSocketContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
-import { MessageCircle, Send, ArrowLeft } from "lucide-react";
 import {
-    fetchConversations,
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger
+} from "@/components/ui/dropdown-menu";
+import { toast } from "sonner";
+import { MessageCircle, Send, ArrowLeft, MoreHorizontal, MoreVertical, Pencil, Trash2 } from "lucide-react";
+import {
     fetchMessages,
     sendMessage as sendMessageAction,
+    updateMessage as updateMessageAction,
+    deleteMessage as deleteMessageAction,
+    deleteConversation as deleteConversationAction,
     getOrCreateConversation,
     setSelectedConversation,
-    addMessage,
-    updateConversationLastMessage
+    updateConversationLastMessage,
+    updateMessageContent,
+    removeMessage,
+    restoreMessage,
+    removeConversation,
+    restoreConversation,
+    clearMessages
 } from "../store/Slices/messagesSlice";
 
 const MessagesPage = () => {
     const [searchParams] = useSearchParams();
     const dispatch = useDispatch();
-    const [socket, setSocket] = useState(null);
+    const socket = useMessagesSocket();
     const [newMessage, setNewMessage] = useState("");
     const [typingUser, setTypingUser] = useState(null);
-    const [currentUserId, setCurrentUserId] = useState(null);
+    const [editingMessageId, setEditingMessageId] = useState(null);
+    const [editedContent, setEditedContent] = useState("");
     const messagesEndRef = useRef(null);
     const typingTimeoutRef = useRef(null);
     const selectedConversationRef = useRef(null);
@@ -36,76 +50,72 @@ const MessagesPage = () => {
         messages,
         selectedConversation,
         loading,
-        messagesLoading
+        messagesLoading,
+        sendingMessage
     } = useSelector((state) => state.messages);
+    const user = useSelector((state) => state.auth.user);
+    const currentUserId = user?._id?.toString() || user?.id?.toString() || null;
 
     useEffect(() => {
         selectedConversationRef.current = selectedConversation?._id;
     }, [selectedConversation]);
 
-    // Initialize socket connection
+    // Keep page-specific typing listeners attached to the shared socket.
     useEffect(() => {
-        const token = getCookie("token");
-        if (!token) return;
+        if (!socket) return undefined;
 
-        const newSocket = io("http://localhost:3000", {
-            auth: { token }
-        });
-
-        newSocket.on("connect", () => {
-            console.log("Socket connected");
-        });
-
-        newSocket.on("message:new", (data) => {
+        const handleTypingStart = ({ userId }) => {
+            setTypingUser(userId);
+        };
+        const handleTypingStop = () => {
+            setTypingUser(null);
+        };
+        const handleMessageUpdated = (message) => {
+            dispatch(updateMessageContent({
+                messageId: message._id,
+                content: message.content
+            }));
+            dispatch(updateConversationLastMessage({
+                conversationId: message.conversationId,
+                message
+            }));
+        };
+        const handleMessageDeleted = (data) => {
+            dispatch(removeMessage(data.messageId));
             dispatch(updateConversationLastMessage({
                 conversationId: data.conversationId,
-                message: data
+                message: data.lastMessage
             }));
+        };
 
-            if (selectedConversationRef.current === data.conversationId) {
-                dispatch(addMessage(data));
-            }
-        });
-
-        newSocket.on("typing:start", ({ userId }) => {
-            setTypingUser(userId);
-        });
-
-        newSocket.on("typing:stop", () => {
-            setTypingUser(null);
-        });
-
-        setSocket(newSocket);
+        socket.on("typing:start", handleTypingStart);
+        socket.on("typing:stop", handleTypingStop);
+        socket.on("message:updated", handleMessageUpdated);
+        socket.on("message:deleted", handleMessageDeleted);
 
         return () => {
-            newSocket.disconnect();
+            socket.off("typing:start", handleTypingStart);
+            socket.off("typing:stop", handleTypingStop);
+            socket.off("message:updated", handleMessageUpdated);
+            socket.off("message:deleted", handleMessageDeleted);
         };
-    }, [dispatch]);
+    }, [dispatch, socket]);
 
-
-    // Fetch conversations on mount
-    useEffect(() => {
-        const token = getCookie('token');
-        if (!token) return;
-
-        dispatch(fetchConversations());
-
-        // Get current user ID from token
-        try {
-            const payload = JSON.parse(atob(token.split(".")[1]));
-            setCurrentUserId(payload.userId);
-        } catch (error) {
-            console.error("Failed to decode token:", error);
-        }
-    }, [dispatch]);
 
     // Handle URL params for starting a conversation
     useEffect(() => {
         const recipientId = searchParams.get("recipientId");
-        if (recipientId && currentUserId) {
-            dispatch(getOrCreateConversation(recipientId));
+        if (recipientId) {
+            dispatch(getOrCreateConversation(recipientId))
+                .unwrap()
+                .then((conversation) => dispatch(fetchMessages(conversation._id)))
+                .catch((error) => toast.error(error || "Failed to open conversation."));
         }
-    }, [searchParams, currentUserId, dispatch]);
+    }, [searchParams, dispatch]);
+
+    useEffect(() => () => {
+        dispatch(clearMessages());
+    }, [dispatch]);
 
     // Scroll to bottom when messages change
     useEffect(() => {
@@ -114,13 +124,14 @@ const MessagesPage = () => {
 
     // Join conversation room when selected
     useEffect(() => {
-        if (socket && selectedConversation) {
-            socket.emit("conversation:join", selectedConversation._id);
+        const conversationId = selectedConversation?._id;
+        if (socket && conversationId) {
+            socket.emit("conversation:join", conversationId);
             return () => {
-                socket.emit("conversation:leave", selectedConversation._id);
+                socket.emit("conversation:leave", conversationId);
             };
         }
-    }, [socket, selectedConversation]);
+    }, [socket, selectedConversation?._id]);
 
     const selectConversation = (conversation) => {
         dispatch(setSelectedConversation(conversation));
@@ -132,7 +143,6 @@ const MessagesPage = () => {
         if (!newMessage.trim() || !selectedConversation) return;
 
         const messageContent = newMessage.trim();
-        setNewMessage("");
 
         try {
             const result = await dispatch(sendMessageAction({
@@ -140,23 +150,114 @@ const MessagesPage = () => {
                 content: messageContent
             })).unwrap();
 
-            // Emit to socket
-            const recipient = selectedConversation.participants.find(
-                (p) => p._id !== currentUserId
-            );
-            socket?.emit("message:send", {
-                conversationId: selectedConversation._id,
-                message: result,
-                recipientId: recipient?._id
-            });
-
-            // Update conversation in list
+            setNewMessage("");
             dispatch(updateConversationLastMessage({
                 conversationId: selectedConversation._id,
-                message: result
+                message: result.message
             }));
         } catch (error) {
-            console.error("Failed to send message:", error);
+            toast.error(error || "Failed to send message.");
+        }
+    };
+
+    const handleEditMessage = async (message) => {
+        const content = editedContent.trim();
+        if (!content || content === message.content || !selectedConversation) return;
+
+        const previousContent = message.content;
+        const conversationId = selectedConversation._id;
+        const isLastMessage = selectedConversation.lastMessage?._id === message._id;
+        dispatch(updateMessageContent({ messageId: message._id, content }));
+        if (isLastMessage) {
+            dispatch(updateConversationLastMessage({
+                conversationId,
+                message: { ...selectedConversation.lastMessage, content }
+            }));
+        }
+        setEditingMessageId(null);
+
+        try {
+            const updatedMessage = await dispatch(updateMessageAction({
+                messageId: message._id,
+                content
+            })).unwrap();
+            if (isLastMessage) {
+                dispatch(updateConversationLastMessage({
+                    conversationId,
+                    message: updatedMessage
+                }));
+            }
+        } catch (error) {
+            dispatch(updateMessageContent({
+                messageId: message._id,
+                content: previousContent
+            }));
+            if (isLastMessage) {
+                dispatch(updateConversationLastMessage({
+                    conversationId,
+                    message: { ...selectedConversation.lastMessage, content: previousContent }
+                }));
+            }
+            toast.error(error || "Failed to update message.");
+        }
+    };
+
+    const handleDeleteMessage = async (message, index) => {
+        if (!selectedConversation) return;
+
+        const conversationId = selectedConversation._id;
+        const previousLastMessage = selectedConversation.lastMessage;
+        const isLastMessage = previousLastMessage?._id === message._id;
+        const previousMessage = messages
+            .slice(0, index)
+            .reverse()
+            .map((item) => item.message || item)[0] || null;
+
+        dispatch(removeMessage(message._id));
+        if (isLastMessage) {
+            dispatch(updateConversationLastMessage({
+                conversationId,
+                message: previousMessage
+            }));
+        }
+
+        try {
+            const result = await dispatch(deleteMessageAction(message._id)).unwrap();
+            if (isLastMessage) {
+                dispatch(updateConversationLastMessage({
+                    conversationId,
+                    message: result.lastMessage
+                }));
+            }
+        } catch (error) {
+            if (selectedConversationRef.current === conversationId) {
+                dispatch(restoreMessage({ message, index }));
+            }
+            if (isLastMessage) {
+                dispatch(updateConversationLastMessage({
+                    conversationId,
+                    message: previousLastMessage
+                }));
+            }
+            toast.error(error || "Failed to delete message.");
+        }
+    };
+
+    const handleDeleteConversation = async () => {
+        if (!selectedConversation) return;
+
+        const conversation = selectedConversation;
+        const previousMessages = messages;
+        dispatch(removeConversation(conversation._id));
+
+        try {
+            await dispatch(deleteConversationAction(conversation._id)).unwrap();
+        } catch (error) {
+            dispatch(restoreConversation({ conversation, messages: previousMessages }));
+            if (!selectedConversationRef.current) {
+                dispatch(setSelectedConversation(conversation));
+            }
+            toast.error(error || "Failed to delete conversation.");
         }
     };
 
@@ -175,7 +276,9 @@ const MessagesPage = () => {
     };
 
     const getOtherParticipant = (conversation) => {
-        return conversation.participants.find((p) => p._id !== currentUserId);
+        return conversation.participants.find((participant) =>
+            (participant?._id || participant)?.toString() !== currentUserId
+        );
     };
 
     const formatTime = (date) => {
@@ -189,8 +292,8 @@ const MessagesPage = () => {
 
     if (loading) {
         return (
-            <div className="container mx-auto p-4 max-w-6xl">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-0 h-[700px] bg-card rounded-lg border overflow-y-scroll shadow-lg">
+            <div className="container mx-auto max-w-6xl px-2 py-4 sm:px-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-0 h-[calc(100dvh-8rem)] min-h-[480px] max-h-[800px] bg-card rounded-lg border overflow-hidden shadow-lg">
                     <div className="space-y-2 p-4">
                         {[...Array(5)].map((_, i) => (
                             <Skeleton key={i} className="h-16 w-full" />
@@ -202,12 +305,11 @@ const MessagesPage = () => {
     }
 
     return (
-        <div className="container mx-auto p-4 max-w-6xl">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-0 h-[700px] bg-card rounded-lg border overflow-y-scroll shadow-lg">
+        <div className="container mx-auto max-w-6xl px-2 py-4 sm:px-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-0 h-[calc(100dvh-8rem)] min-h-[480px] max-h-[800px] bg-card rounded-lg border overflow-hidden shadow-lg">
                 {/* Conversations List */}
                 <div
-                    className={`border-r ${selectedConversation ? "md:block" : ""
-                        }`}
+                    className={`min-h-0 flex-col border-r ${selectedConversation ? "hidden md:flex" : "flex"}`}
                 >
                     <div className="p-3 border-b border-[#ff385c]/20 bg-[#ff385c]/5">
                         <h2 className="text-base font-semibold flex items-center gap-2">
@@ -215,7 +317,7 @@ const MessagesPage = () => {
                             Messages
                         </h2>
                     </div>
-                    <ScrollArea className="h-[calc(700px-53px)]">
+                    <ScrollArea className="flex-1 min-h-0">
                         {conversations.length === 0 ? (
                             <div className="p-4 text-center text-muted-foreground">
                                 <MessageCircle className="w-12 h-12 mx-auto mb-2 opacity-50" />
@@ -248,6 +350,14 @@ const MessagesPage = () => {
                                                     {conversation.lastMessage?.content || "No messages"}
                                                 </p>
                                             </div>
+                                            {conversation.unreadCount > 0 && (
+                                                <span
+                                                    aria-label={`${conversation.unreadCount} unread messages`}
+                                                    className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#ff385c] px-1.5 py-0.5 text-xs font-semibold text-white"
+                                                >
+                                                    {conversation.unreadCount}
+                                                </span>
+                                            )}
                                         </div>
                                     </button>
                                 );
@@ -258,7 +368,7 @@ const MessagesPage = () => {
 
                 {/* Messages Area */}
                 <div
-                    className={`col-span-2 flex flex-col`}
+                    className={`min-h-0 flex-col md:col-span-2 ${selectedConversation ? "flex" : "hidden md:flex"}`}
                 >
                     {selectedConversation ? (
                         <>
@@ -287,10 +397,31 @@ const MessagesPage = () => {
                                         <p className="text-sm text-muted-foreground">Typing...</p>
                                     )}
                                 </div>
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            className="ml-auto"
+                                            aria-label="Conversation options"
+                                        >
+                                            <MoreVertical className="w-5 h-5" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        <DropdownMenuItem
+                                            variant="destructive"
+                                            onSelect={handleDeleteConversation}
+                                        >
+                                            <Trash2 className="w-4 h-4" />
+                                            Delete conversation
+                                        </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
                             </div>
 
                             {/* Messages */}
-                            <ScrollArea className="flex-1 p-4">
+                            <ScrollArea className="flex-1 min-h-0 p-3 sm:p-4">
                                 {messagesLoading ? (
                                     <div className="space-y-4">
                                         {[...Array(5)].map((_, i) => (
@@ -308,25 +439,90 @@ const MessagesPage = () => {
                                             const isOwn = message?.sender?._id === currentUserId;
                                             return (
                                                 <div
-                                                    key={id}
-                                                    className={`flex ${isOwn ? "justify-end" : "justify-start"}`}
+                                                    key={message._id || id}
+                                                    className={`group flex items-start gap-1 ${isOwn ? "justify-end" : "justify-start"}`}
                                                 >
-                                                    <div
-                                                        className={`max-w-[70%] rounded-lg px-4 py-2 ${isOwn
-                                                            ? "bg-[#ff385c] text-white"
-                                                            : "bg-[#ff385c]/10 text-foreground"
-                                                            }`}
-                                                    >
-                                                        <p>{message.content}</p>
-                                                        <p
-                                                            className={`text-xs mt-1 ${isOwn
-                                                                ? "text-white/80"
-                                                                : "text-muted-foreground"
+                                                    {isOwn && (
+                                                        <DropdownMenu>
+                                                            <DropdownMenuTrigger asChild>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="icon-sm"
+                                                                    aria-label="Message options"
+                                                                    className="mt-1 shrink-0 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
+                                                                >
+                                                                    <MoreHorizontal className="w-4 h-4" />
+                                                                </Button>
+                                                            </DropdownMenuTrigger>
+                                                            <DropdownMenuContent align="end">
+                                                                <DropdownMenuItem
+                                                                    onSelect={() => {
+                                                                        setEditingMessageId(message._id);
+                                                                        setEditedContent(message.content);
+                                                                    }}
+                                                                >
+                                                                    <Pencil className="w-4 h-4" />
+                                                                    Edit message
+                                                                </DropdownMenuItem>
+                                                                <DropdownMenuItem
+                                                                    variant="destructive"
+                                                                    onSelect={() => handleDeleteMessage(message, id)}
+                                                                >
+                                                                    <Trash2 className="w-4 h-4" />
+                                                                    Delete message
+                                                                </DropdownMenuItem>
+                                                            </DropdownMenuContent>
+                                                        </DropdownMenu>
+                                                    )}
+                                                    {editingMessageId === message._id ? (
+                                                        <div className="w-full max-w-[85%] space-y-2 rounded-lg bg-[#ff385c] p-3 text-white sm:max-w-[70%]">
+                                                            <Input
+                                                                value={editedContent}
+                                                                onChange={(event) => setEditedContent(event.target.value)}
+                                                                aria-label="Edit message"
+                                                                autoFocus
+                                                                maxLength={2000}
+                                                                className="border-white/40 bg-white text-foreground"
+                                                            />
+                                                            <div className="flex justify-end gap-2">
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    className="text-white hover:bg-white/20 hover:text-white"
+                                                                    onClick={() => setEditingMessageId(null)}
+                                                                >
+                                                                    Cancel
+                                                                </Button>
+                                                                <Button
+                                                                    type="button"
+                                                                    size="sm"
+                                                                    className="bg-white text-[#ff385c] hover:bg-white/90"
+                                                                    disabled={!editedContent.trim() || editedContent.trim() === message.content}
+                                                                    onClick={() => handleEditMessage(message)}
+                                                                >
+                                                                    Edit
+                                                                </Button>
+                                                            </div>
+                                                        </div>
+                                                    ) : (
+                                                        <div
+                                                            className={`max-w-[85%] min-w-0 break-words [overflow-wrap:anywhere] rounded-lg px-3 py-2 sm:max-w-[70%] sm:px-4 ${isOwn
+                                                                ? "bg-[#ff385c] text-white"
+                                                                : "bg-[#ff385c]/10 text-foreground"
                                                                 }`}
                                                         >
-                                                            {message.createdAt ? formatTime(message.createdAt) : ""}
-                                                        </p>
-                                                    </div>
+                                                            <p>{message.content}</p>
+                                                            <p
+                                                                className={`text-xs mt-1 ${isOwn
+                                                                    ? "text-white/80"
+                                                                    : "text-muted-foreground"
+                                                                    }`}
+                                                            >
+                                                                {message.createdAt ? formatTime(message.createdAt) : ""}
+                                                            </p>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             );
                                         })}
@@ -337,8 +533,8 @@ const MessagesPage = () => {
                             </ScrollArea>
 
                             {/* Message Input */}
-                            <form onSubmit={handleSendMessage} className="p-4 border-t bg-muted/30">
-                                <div className="flex gap-2 items-center">
+                            <form onSubmit={handleSendMessage} className="border-t bg-muted/30 p-3 sm:p-4">
+                                <div className="flex min-w-0 items-center gap-2">
                                     <Input
                                         value={newMessage}
                                         onChange={(e) => {
@@ -346,17 +542,19 @@ const MessagesPage = () => {
                                             handleTyping();
                                         }}
                                         placeholder="Type a message..."
-                                        className="flex-1 h-11 text-base"
+                                        aria-label="Type a message"
+                                        className="h-11 min-w-0 flex-1 text-base"
                                         autoComplete="off"
                                     />
                                     <Button
                                         type="submit"
-                                        disabled={!newMessage.trim()}
+                                        disabled={!newMessage.trim() || sendingMessage}
                                         size="lg"
-                                        className="h-11 px-6 bg-[#ff385c] hover:bg-[#e61e4d] text-white"
+                                        aria-label="Send message"
+                                        className="h-11 shrink-0 bg-[#ff385c] px-3 text-white hover:bg-[#e61e4d] sm:px-6"
                                     >
-                                        <Send className="w-5 h-5 mr-2" />
-                                        Send
+                                        <Send className="w-5 h-5 sm:mr-2" />
+                                        <span className="hidden sm:inline">Send</span>
                                     </Button>
                                 </div>
                             </form>

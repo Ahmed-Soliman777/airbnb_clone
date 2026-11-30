@@ -505,7 +505,7 @@ export default function SearchBar({
                         <input
                             type="text"
                             readOnly
-                            className="text-sm bg-transparent truncate"
+                            className="text-sm bg-transparent truncate placeholder-gray-500"
                             placeholder={t("searchBar.guests")}
                             value={guestSummary}
                         />

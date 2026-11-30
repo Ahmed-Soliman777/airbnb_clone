@@ -154,22 +154,13 @@
 }
 
 button {
-  color: #ff385c;
-  border-color: #ff385c;
+  cursor: pointer;
 }
 
 button[class^="bg-"]:not([class*="bg-white"]):not([class*="bg-background"]):not([class*="bg-muted"]):not([class*="bg-card"]):not([class*="bg-transparent"]),
 button[class*=" bg-"]:not([class*="bg-white"]):not([class*="bg-background"]):not([class*="bg-muted"]):not([class*="bg-card"]):not([class*="bg-transparent"]) {
-  background-color: #ff385c !important;
-  border-color: #ff385c !important;
   color: #ffffff !important;
 }
-
-button[class^="bg-"]:not([class*="bg-white"]):not([class*="bg-background"]):not([class*="bg-muted"]):not([class*="bg-card"]):not([class*="bg-transparent"]):hover,
-button[class*=" bg-"]:not([class*="bg-white"]):not([class*="bg-background"]):not([class*="bg-muted"]):not([class*="bg-card"]):not([class*="bg-transparent"]):hover {
-  background-color: #e61e4d !important;
-}
-
 @keyframes fadeInUp {
   from {
     opacity: 0;

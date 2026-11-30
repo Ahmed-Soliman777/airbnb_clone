@@ -5,6 +5,7 @@ import { Outlet, useLocation } from "react-router";
 import GlobalModal from "@/components/GlobalModal/GlobalModal";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchUserProfile } from "@/store/Slices/authslice";
+import MessageSocketProvider from "@/components/Messages/MessageSocketProvider";
 
 export default function Layout() {
   const location = useLocation();
@@ -39,21 +40,23 @@ export default function Layout() {
   }, [direction]);
 
   return (
-    <div className="app-layout flex min-h-screen flex-col">
-      {!hideHeaderFooter && (
-        <Navbar
-          toggleTranslateModal={toggleTranslateModal}
-        />
-      )}
+    <MessageSocketProvider>
+      <div className="app-layout flex min-h-screen flex-col">
+        {!hideHeaderFooter && (
+          <Navbar
+            toggleTranslateModal={toggleTranslateModal}
+          />
+        )}
 
-      <main className="flex-1">
-        <Outlet />
-      </main>
+        <main className="flex-1">
+          <Outlet />
+        </main>
 
-      {!hideHeaderFooter && <Footer />}
+        {!hideHeaderFooter && <Footer />}
 
-      {/* GlobalModal with Tailwind transitions */}
-      <GlobalModal isOpen={showGlobalModal} closeModal={closeModal} />
-    </div>
+        {/* GlobalModal with Tailwind transitions */}
+        <GlobalModal isOpen={showGlobalModal} closeModal={closeModal} />
+      </div>
+    </MessageSocketProvider>
   );
 }

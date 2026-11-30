@@ -1,11 +1,37 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
+const { Conversation, Message } = require('./models/message.model');
+const User = require('./models/User.model');
+
+const getCookieToken = (cookieHeader) => {
+    if (typeof cookieHeader !== 'string') return null;
+
+    const tokenCookie = cookieHeader
+        .split(';')
+        .map((cookie) => cookie.trim())
+        .find((cookie) => cookie.startsWith('token='));
+    if (!tokenCookie) return null;
+
+    try {
+        return decodeURIComponent(tokenCookie.slice('token='.length));
+    } catch (error) {
+        return null;
+    }
+};
 
 const initializeSocket = (server) => {
+    const configuredOrigins = [
+        process.env.CLIENT_URL_1,
+        process.env.CLIENT_URL_2
+    ].filter(Boolean);
     const io = new Server(server, {
         cors: {
-            origin: 'http://localhost:5173',
-            methods: ['GET', 'POST']
+            origin: configuredOrigins.length
+                ? configuredOrigins
+                : ['http://localhost:5173'],
+            methods: ['GET', 'POST'],
+            credentials: true
         }
     });
 
@@ -13,8 +39,9 @@ const initializeSocket = (server) => {
     const onlineUsers = new Map();
 
     // Authentication middleware
-    io.use((socket, next) => {
-        const token = socket.handshake.auth.token;
+    io.use(async (socket, next) => {
+        const token = socket.handshake.auth?.token ||
+            getCookieToken(socket.handshake.headers.cookie);
 
         if (!token) {
             return next(new Error('Authentication required'));
@@ -22,6 +49,10 @@ const initializeSocket = (server) => {
 
         try {
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const user = await User.findById(decoded.userId).select('_id isVerified');
+            if (!user || !user.isVerified) {
+                return next(new Error('Authentication required'));
+            }
             socket.userId = decoded.userId;
             next();
         } catch (error) {
@@ -41,9 +72,26 @@ const initializeSocket = (server) => {
         socket.join(userId);
 
         // Join conversation room
-        socket.on('conversation:join', (conversationId) => {
-            socket.join(`conversation:${conversationId}`);
-            console.log(`User ${userId} joined conversation ${conversationId}`);
+        socket.on('conversation:join', async (conversationId) => {
+            try {
+                if (!mongoose.Types.ObjectId.isValid(conversationId)) {
+                    return socket.emit('conversation:error', { message: 'Conversation not found.' });
+                }
+
+                const conversation = await Conversation.exists({
+                    _id: conversationId,
+                    participants: userId,
+                    deletedBy: { $ne: userId }
+                });
+                if (!conversation) {
+                    return socket.emit('conversation:error', { message: 'Conversation not found.' });
+                }
+
+                socket.join(`conversation:${conversationId}`);
+            } catch (error) {
+                console.error('Conversation join error:', error);
+                socket.emit('conversation:error', { message: 'Unable to join conversation.' });
+            }
         });
 
         // Leave conversation room
@@ -51,31 +99,61 @@ const initializeSocket = (server) => {
             socket.leave(`conversation:${conversationId}`);
         });
 
-        // Handle new message
-        socket.on('message:send', (data) => {
-            const { conversationId, message, recipientId } = data;
+        socket.on('conversation:read', async (conversationId) => {
+            try {
+                if (typeof conversationId !== 'string' ||
+                    !mongoose.Types.ObjectId.isValid(conversationId)) {
+                    return socket.emit('conversation:error', { message: 'Conversation not found.' });
+                }
 
-            // Emit to conversation room
-            socket.to(`conversation:${conversationId}`).emit('message:new', {
-                ...message,
-                conversationId
-            });
-
-            // Also emit to recipient's personal room for notifications
-            if (recipientId) {
-                socket.to(recipientId).emit('message:notification', {
-                    conversationId,
-                    message
+                const conversation = await Conversation.findOne({
+                    _id: conversationId,
+                    participants: userId,
+                    deletedBy: { $ne: userId }
                 });
+                if (!conversation) {
+                    return socket.emit('conversation:error', { message: 'Conversation not found.' });
+                }
+
+                const unreadMessages = await Message.find({
+                    conversation: conversation._id,
+                    sender: { $ne: userId },
+                    readBy: { $ne: userId }
+                }).select('_id').lean();
+
+                if (!unreadMessages.length) return;
+
+                const updateResult = await Message.updateMany(
+                    { _id: { $in: unreadMessages.map(({ _id }) => _id) } },
+                    { $addToSet: { readBy: userId } }
+                );
+                if (updateResult.modifiedCount > 0) {
+                    const payload = {
+                        conversationId: conversation._id.toString(),
+                        readerId: userId.toString(),
+                        messageIds: unreadMessages.map(({ _id }) => _id.toString())
+                    };
+                    conversation.participants
+                        .filter((participantId) =>
+                            !(conversation.deletedBy || []).some((deletedById) => deletedById.equals(participantId))
+                        )
+                        .forEach((participantId) => {
+                            io.to(participantId.toString()).emit('messages:read', payload);
+                        });
+                }
+            } catch (error) {
+                console.error('Conversation read update error:', error);
+                socket.emit('conversation:error', { message: 'Unable to update read status.' });
             }
         });
 
-        // Handle typing indicator
-        socket.on('typing:start', ({ conversationId }) => {
+        socket.on('typing:start', ({ conversationId } = {}) => {
+            if (!socket.rooms.has(`conversation:${conversationId}`)) return;
             socket.to(`conversation:${conversationId}`).emit('typing:start', { userId });
         });
 
-        socket.on('typing:stop', ({ conversationId }) => {
+        socket.on('typing:stop', ({ conversationId } = {}) => {
+            if (!socket.rooms.has(`conversation:${conversationId}`)) return;
             socket.to(`conversation:${conversationId}`).emit('typing:stop', { userId });
         });
 
