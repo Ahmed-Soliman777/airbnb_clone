@@ -2,6 +2,7 @@ import React from "react";
 import { RiTwitterXFill } from "react-icons/ri";
 import { MdOutlineFacebook } from "react-icons/md";
 import { IoLogoInstagram } from "react-icons/io";
+import { Link } from "react-router";
 export default function Footer() {
 
   const GET_FULL_YEAR = new Date().getFullYear();
@@ -19,15 +20,18 @@ export default function Footer() {
 
           {/* Social Icons */}
           <div className="flex gap-2 sm:gap-4">
-            <div className="p-2 sm:p-3 rounded-full hover:bg-gray-200 cursor-pointer transition">
+            <Link
+              to="https://www.facebook.com/airbnbuk/?brand_redir=324826532457#"
+              className="p-2 sm:p-3 rounded-full hover:bg-gray-200 cursor-pointer transition"
+            >
               <MdOutlineFacebook className="text-base sm:text-lg" />
-            </div>
-            <div className="p-2 sm:p-3 rounded-full hover:bg-gray-200 cursor-pointer transition">
+            </Link>
+            <Link to="https://x.com/Airbnb" className="p-2 sm:p-3 rounded-full hover:bg-gray-200 cursor-pointer transition">
               <RiTwitterXFill className="text-base sm:text-lg" />
-            </div>
-            <div className="p-2 sm:p-3 rounded-full hover:bg-gray-200 cursor-pointer transition">
+            </Link>
+            <Link to="https://www.instagram.com/airbnb" className="p-2 sm:p-3 rounded-full hover:bg-gray-200 cursor-pointer transition">
               <IoLogoInstagram className="text-base sm:text-lg" />
-            </div>
+            </Link>
           </div>
 
         </div>

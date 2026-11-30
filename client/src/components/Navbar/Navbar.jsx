@@ -71,7 +71,7 @@ export default function Navbar({ toggleTranslateModal }) {
     <>
       <nav
         className="bg-white px-4 sm:px-6 md:px-8 lg:px-12  z-40
-            transition-all duration-500 ease-in-out"
+            transition-all duration-500 ease-in-out pt-5"
       >
         {/* Mobile Search Bar - Click to open full screen */}
         {isServicePage && (

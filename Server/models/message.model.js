@@ -36,6 +36,13 @@ const conversationSchema = new mongoose.Schema({
         ref: 'User',
         required: true
     }],
+    deletedBy: {
+        type: [{
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'User'
+        }],
+        default: []
+    },
     listing: {
         type: mongoose.Schema.Types.ObjectId,
         refPath: 'listingType'

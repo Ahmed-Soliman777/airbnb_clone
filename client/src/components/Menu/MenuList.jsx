@@ -23,6 +23,7 @@ export default function MenuList({ variant = "default" }) {
   const [logoutError, setLogoutError] = useState("");
 
   const { isAuthenticated, user } = useSelector((state) => state.auth);
+  const unreadCount = useSelector((state) => state.messages.unreadCount);
   const fullName =
     [user?.firstName, user?.lastName].filter(Boolean).join(" ") ||
     user?.name ||
@@ -133,7 +134,20 @@ export default function MenuList({ variant = "default" }) {
                 <Link to="/help">{t("navbar.menu.helpCenter")}</Link>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className={menuItemClassName}>
-                <Link to="/messages">Messages</Link>
+                <Link
+                  to="/messages"
+                  className="flex w-full items-center justify-between"
+                >
+                  <span>Messages</span>
+                  {unreadCount > 0 && (
+                    <span
+                      aria-label={`${unreadCount} unread messages`}
+                      className="ml-3 inline-flex min-w-5 items-center justify-center rounded-full bg-[#ff385c] px-1.5 py-0.5 text-xs font-semibold text-white"
+                    >
+                      {unreadCount}
+                    </span>
+                  )}
+                </Link>
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator className="mx-0 my-0 h-px" />
