@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { clearResetEmail } from "../store/Slices/authslice";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { apiUrl } from "../utils/api";
 
 export default function ResetPassword() {
   const dispatch = useDispatch();
@@ -27,7 +28,7 @@ export default function ResetPassword() {
     setError("");
     setSuccessMessage("");
     try {
-      const response = await fetch("/api/reset-password", {
+      const response = await fetch(apiUrl("reset-password"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

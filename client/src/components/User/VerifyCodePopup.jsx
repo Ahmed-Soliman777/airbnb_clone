@@ -2,6 +2,7 @@ import { useForm } from "react-hook-form";
 import { useSelector } from "react-redux";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { apiUrl } from "@/utils/api";
 
 
 export default function VerifyCodePopup({ onClose }) {
@@ -18,7 +19,7 @@ export default function VerifyCodePopup({ onClose }) {
     setError("");
     setSuccessMessage("");
     try {
-      const response = await fetch("/api/reset/verify-code", {
+      const response = await fetch(apiUrl("reset/verify-code"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

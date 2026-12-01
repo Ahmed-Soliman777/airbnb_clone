@@ -1,15 +1,14 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { uploadImagesToCloudinary } from "@/utils/cloudinaryUpload";
-
-const API_URL = "http://localhost:3000/api/experiences";
+import { apiUrl } from "@/utils/api";
 
 // ============= Async thunk actions for experiences =================
 export const getAllExperiences = createAsyncThunk(
   "experience/getAllExperiences",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get(API_URL);
+      const response = await axios.get(apiUrl("experiences"));
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || error.message);
@@ -46,7 +45,7 @@ export const searchExperiences = createAsyncThunk(
         params.append("categories", JSON.stringify(categories));
       if (minRating) params.append("minRating", minRating);
 
-      const response = await axios.get(`${API_URL}?${params.toString()}`);
+      const response = await axios.get(apiUrl(`experiences?${params.toString()}`));
       return { ...response.data, page };
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || error.message);
@@ -58,7 +57,7 @@ export const getExperienceById = createAsyncThunk(
   "experience/getExperienceById",
   async (id, { rejectWithValue }) => {
     try {
-      const response = await axios.get(`${API_URL}/${id}`);
+      const response = await axios.get(apiUrl(`experiences/${id}`));
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || error.message);
@@ -72,7 +71,7 @@ export const createExperience = createAsyncThunk(
     try {
       const images = await uploadImagesToCloudinary(experienceData.images || []);
       const response = await axios.post(
-        API_URL,
+        apiUrl("experiences"),
         { ...experienceData, images },
         {
           withCredentials: true,
@@ -89,7 +88,7 @@ export const updateExperience = createAsyncThunk(
   "experience/updateExperience",
   async ({ id, data }, { rejectWithValue }) => {
     try {
-      const response = await axios.put(`${API_URL}/${id}`, data, {
+      const response = await axios.put(apiUrl(`experiences/${id}`), data, {
         withCredentials: true,
       });
       return response.data;
@@ -103,7 +102,7 @@ export const deleteExperience = createAsyncThunk(
   "experience/deleteExperience",
   async (id, { rejectWithValue }) => {
     try {
-      await axios.delete(`${API_URL}/${id}`, {
+      await axios.delete(apiUrl(`experiences/${id}`), {
         withCredentials: true,
       });
       return id;
@@ -117,7 +116,7 @@ export const getHostExperiences = createAsyncThunk(
   "experience/getHostExperiences",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get(`${API_URL}/host/my-experiences`, {
+      const response = await axios.get(apiUrl("experiences/host/my-experiences"), {
         withCredentials: true,
       });
       return response.data;

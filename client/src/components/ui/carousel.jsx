@@ -170,7 +170,7 @@ function CarouselPrevious({
       onClick={scrollPrev}
       {...props}
     >
-      <ChevronLeft />
+      <ChevronLeft color="#ff385c"/>
       <span className="sr-only">Previous slide</span>
     </Button>
   );

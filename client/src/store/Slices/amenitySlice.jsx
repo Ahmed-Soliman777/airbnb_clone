@@ -1,11 +1,12 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
+import { apiUrl } from "@/utils/api";
 
 // Async thunk to fetch amenities
 export const fetchAmenities = createAsyncThunk(
   "amenity/fetchAmenities",
   async () => {
-    const response = await axios.get("/api/amenity");
+    const response = await axios.get(apiUrl("amenity"));
     // console.log(response.data);
     return response.data;
   }

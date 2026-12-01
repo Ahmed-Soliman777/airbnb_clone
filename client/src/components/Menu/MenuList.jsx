@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/store/Slices/authslice";
+import { apiUrl } from "@/utils/api";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,7 +41,7 @@ export default function MenuList({ variant = "default" }) {
     setIsLoggingOut(true);
     setLogoutError("");
     try {
-      const response = await fetch("/api/logout", {
+      const response = await fetch(apiUrl("logout"), {
         method: "POST",
         credentials: "include",
       });

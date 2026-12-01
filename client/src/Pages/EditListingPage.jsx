@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import axios from "axios";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { apiUrl } from "@/utils/api";
 
 const propertyTypes = [
     "apartment", "house", "villa", "shared_room", "private_room"
@@ -50,7 +51,7 @@ export default function EditListingPage() {
 
     useEffect(() => {
         const fetchAmenities = async () => {
-            const { data } = await axios.get("http://localhost:3000/api/amenity");
+            const { data } = await axios.get(apiUrl("amenity"));
             // console.log("data", data.data);
             setAllAmenities(data.data);
         };
@@ -63,7 +64,7 @@ export default function EditListingPage() {
             try {
                 setLoading(true);
 
-                const { data } = await axios.get(`/api/listings/${id}`);
+                const { data } = await axios.get(apiUrl(`listings/${id}`));
 
                 setFormData({
                     title: data.title ?? "",
@@ -138,7 +139,7 @@ export default function EditListingPage() {
 
         try {
             const images = await uploadImagesToCloudinary(newImages);
-            await axios.put(`/api/listings/${id}`, {
+            await axios.put(apiUrl(`listings/${id}`), {
                 title: formData.title,
                 description: formData.description,
                 propertyType: formData.propertyType,

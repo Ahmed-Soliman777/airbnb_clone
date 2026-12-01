@@ -1,15 +1,14 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { uploadImagesToCloudinary } from "@/utils/cloudinaryUpload";
-
-const API_URL = "http://localhost:3000/api/services";
+import { apiUrl } from "@/utils/api";
 
 // ============= Async thunk actions for services =================
 export const getAllServices = createAsyncThunk(
   "service/getAllServices",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get(API_URL);
+      const response = await axios.get(apiUrl("services"));
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || error.message);
@@ -45,7 +44,7 @@ export const searchServices = createAsyncThunk(
         params.append("categories", JSON.stringify(categories));
       if (minRating) params.append("minRating", minRating);
 
-      const response = await axios.get(`${API_URL}?${params.toString()}`);
+      const response = await axios.get(apiUrl(`services?${params.toString()}`));
       return { ...response.data, page };
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || error.message);
@@ -57,7 +56,7 @@ export const getServiceById = createAsyncThunk(
   "service/getServiceById",
   async (id, { rejectWithValue }) => {
     try {
-      const response = await axios.get(`${API_URL}/${id}`);
+      const response = await axios.get(apiUrl(`services/${id}`));
       return response.data;
     } catch (error) {
       return rejectWithValue(error.response?.data?.message || error.message);
@@ -71,7 +70,7 @@ export const createService = createAsyncThunk(
     try {
       const images = await uploadImagesToCloudinary(serviceData.images || []);
       const response = await axios.post(
-        API_URL,
+        apiUrl("services"),
         { ...serviceData, images },
         { withCredentials: true }
       );
@@ -86,7 +85,7 @@ export const updateService = createAsyncThunk(
   "service/updateService",
   async ({ id, data }, { rejectWithValue }) => {
     try {
-      const response = await axios.put(`${API_URL}/${id}`, data, {
+      const response = await axios.put(apiUrl(`services/${id}`), data, {
         withCredentials: true,
       });
       return response.data;
@@ -100,7 +99,7 @@ export const deleteService = createAsyncThunk(
   "service/deleteService",
   async (id, { rejectWithValue }) => {
     try {
-      await axios.delete(`${API_URL}/${id}`, {
+      await axios.delete(apiUrl(`services/${id}`), {
         withCredentials: true,
       });
       return id;
@@ -114,7 +113,7 @@ export const getHostServices = createAsyncThunk(
   "service/getHostServices",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get(`${API_URL}/host/my-services`, {
+      const response = await axios.get(apiUrl("services/host/my-services"), {
         withCredentials: true,
       });
       return response.data;

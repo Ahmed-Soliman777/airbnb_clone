@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { fetchUserProfile } from "../store/Slices/authslice";
 import AuthShell from "../components/Auth/AuthShell";
+import { apiUrl } from "../utils/api";
 
 const RESEND_DELAY_SECONDS = 30;
 
@@ -44,7 +45,7 @@ export default function VerifyAccount() {
     setSuccessMessage("");
     setActionError("");
     try {
-      const response = await fetch("/api/mail/resend", {
+      const response = await fetch(apiUrl("mail/resend"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -81,7 +82,7 @@ export default function VerifyAccount() {
     setActiveAction("verify");
     setActionError("");
     try {
-      const response = await fetch("/api/mail/verify-email", {
+      const response = await fetch(apiUrl("mail/verify-email"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

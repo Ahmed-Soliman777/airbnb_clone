@@ -1,14 +1,13 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-
-const API_URL = "/api/review";
+import { apiUrl } from "@/utils/api";
 
 // ============= Async thunk actions for reviews =================
 // ------------- 1. Get all reviews for a listing --------------
 export const getReviewsByListing = createAsyncThunk(
   "review/getReviewsByListing",
   async (listingId) => {
-    const response = await axios.get(`/api/listings/${listingId}/reviews`);
+    const response = await axios.get(apiUrl(`listings/${listingId}/reviews`));
     return response.data;
   }
 );
@@ -18,7 +17,7 @@ export const createReview = createAsyncThunk(
   "review/createReview",
   async (reviewData, { rejectWithValue }) => {
     try {
-      const response = await axios.post(API_URL, reviewData, {
+      const response = await axios.post(apiUrl("review"), reviewData, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -35,7 +34,7 @@ export const deleteReview = createAsyncThunk(
   "review/deleteReview",
   async (id, { rejectWithValue }) => {
     try {
-      await axios.delete(`${API_URL}/${id}`, {
+      await axios.delete(apiUrl(`review/${id}`), {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },

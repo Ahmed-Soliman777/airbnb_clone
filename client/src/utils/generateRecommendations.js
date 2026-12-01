@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getAIRecommendation } from './ai';
+import { apiUrl } from './api';
 
 /**
  * Generate recommended homes based on user preferences using AI
@@ -10,7 +11,7 @@ export const generateRecommendations = async (filters = {}) => {
     try {
         console.log("Generating AI recommendations for:", filters);
 
-        const response = await axios.get('http://localhost:3000/api/listings');
+        const response = await axios.get(apiUrl('listings'));
         let allListings = response.data.data;
         // console.log(allListings);
         let candidates = allListings;

@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from "react-leaflet";
 import axios from "axios";
+import { apiUrl } from "@/utils/api";
 
 const fitnessLevels = [
     "easy",
@@ -86,7 +87,7 @@ export default function EditExperiencePage() {
             try {
                 setLoading(true);
 
-                const { data } = await axios.get(`/api/experiences/${id}`);
+                const { data } = await axios.get(apiUrl(`experiences/${id}`));
                 console.log("Fetched data:", data.data);
                 setFormData({
                     title: data.data.title ?? "",
@@ -225,7 +226,7 @@ export default function EditExperiencePage() {
 
         try {
             const images = await uploadImagesToCloudinary(newImages);
-            await axios.put(`/api/experiences/${id}`, {
+            await axios.put(apiUrl(`experiences/${id}`), {
                 title: formData.title,
                 description: formData.description,
                 experienceType: formData.experienceType,

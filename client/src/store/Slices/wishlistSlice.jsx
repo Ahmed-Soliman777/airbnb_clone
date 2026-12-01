@@ -1,4 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import { apiUrl } from "@/utils/api";
 
 // get all wishlist collections
 export const fetchWishlistCollections = createAsyncThunk(
@@ -6,7 +7,7 @@ export const fetchWishlistCollections = createAsyncThunk(
   async (_, { rejectWithValue, getState }) => {
     try {
       const { auth } = getState();
-      const response = await fetch("/api/wishlist/collections", {
+      const response = await fetch(apiUrl("wishlist/collections"), {
         credentials: "include",
         headers: {
 
@@ -31,7 +32,7 @@ export const toggleListing = createAsyncThunk(
   async (listingId, { rejectWithValue, getState }) => {
     try {
       const { auth } = getState();
-      const response = await fetch(`/api/wishlist/toggle/${listingId}`, {
+      const response = await fetch(apiUrl(`wishlist/toggle/${listingId}`), {
         method: "POST",
         credentials: "include",
         headers: {
@@ -61,7 +62,7 @@ export const createCollectionWithListing = createAsyncThunk(
   async ({ name, listingId }, { rejectWithValue, getState }) => {
     try {
       const { auth } = getState();
-      const response = await fetch("/api/wishlist/collections", {
+      const response = await fetch(apiUrl("wishlist/collections"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -88,7 +89,7 @@ export const addToExistingCollection = createAsyncThunk(
     try {
       const { auth } = getState();
       const response = await fetch(
-        `/api/wishlist/collections/${collectionId}/listings/${listingId}`,
+        apiUrl(`wishlist/collections/${collectionId}/listings/${listingId}`),
         {
           method: "POST",
           credentials: "include",
@@ -115,7 +116,7 @@ export const deleteCollection = createAsyncThunk(
     try {
       const { auth } = getState();
       const response = await fetch(
-        `/api/wishlist/collections/${collectionId}`,
+        apiUrl(`wishlist/collections/${collectionId}`),
         {
           method: "DELETE",
           credentials: "include",
@@ -141,7 +142,7 @@ export const fetchSingleCollection = createAsyncThunk(
     try {
       const { auth } = getState();
       const response = await fetch(
-        `/api/wishlist/collections/${collectionId}`,
+        apiUrl(`wishlist/collections/${collectionId}`),
         {
           credentials: "include",
           headers: {
@@ -167,7 +168,7 @@ export const removeFromCollection = createAsyncThunk(
     try {
       const { auth } = getState();
       const response = await fetch(
-        `/api/wishlist/collections/${collectionId}/listings/${listingId}`,
+        apiUrl(`wishlist/collections/${collectionId}/listings/${listingId}`),
         {
           method: "DELETE",
           credentials: "include",
