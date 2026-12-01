@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-
-const API_URL = "http://localhost:3000/api";
+import { apiUrl } from "@/utils/api";
 
 // Fetch recently viewed listings (for logged-in users)
 export const fetchRecentlyViewed = createAsyncThunk(
@@ -9,7 +8,7 @@ export const fetchRecentlyViewed = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       console.log("Fetching recently viewed from API...");
-      const response = await axios.get(`${API_URL}/recently-viewed`, {
+      const response = await axios.get(apiUrl("recently-viewed"), {
         withCredentials: true,
       });
       console.log("Recently viewed response:", response.data);
@@ -32,7 +31,7 @@ export const addRecentlyViewed = createAsyncThunk(
     try {
       console.log("Adding to recently viewed:", listingId);
       await axios.post(
-        `${API_URL}/recently-viewed/${listingId}`,
+        apiUrl(`recently-viewed/${listingId}`),
         {},
         {
           withCredentials: true,
@@ -52,7 +51,7 @@ export const clearRecentlyViewed = createAsyncThunk(
   "recentlyViewed/clearRecentlyViewed",
   async (_, { rejectWithValue }) => {
     try {
-      await axios.delete(`${API_URL}/recently-viewed`, {
+      await axios.delete(apiUrl("recently-viewed"), {
         withCredentials: true,
       });
       return true;

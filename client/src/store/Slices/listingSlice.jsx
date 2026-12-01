@@ -1,13 +1,14 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 import { uploadImagesToCloudinary } from "@/utils/cloudinaryUpload";
+import { apiUrl } from "@/utils/api";
 
 // ============= Async thunk actions for listings =================
 // ------------- 1. Get all listings --------------
 export const GetAllListings = createAsyncThunk(
   "listing/allListings",
   async () => {
-    const response = await axios.get("/api/listings");
+    const response = await axios.get(apiUrl('/listings'));
     return response.data;
   }
 );
@@ -16,7 +17,7 @@ export const GetAllListings = createAsyncThunk(
 export const GetListingById = createAsyncThunk(
   "listing/listingById",
   async (id) => {
-    const response = await axios.get(`/api/listings/${id}`);
+    const response = await axios.get(apiUrl(`listings/${id}`));
     return response.data;
   }
 );
@@ -26,7 +27,7 @@ export const getHostListings = createAsyncThunk(
   "listing/getHostListings",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get("/api/listings/host/my-listings", {
+      const response = await axios.get(apiUrl("listings/host/my-listings"), {
         withCredentials: true,
       });
       return response.data;
@@ -43,7 +44,7 @@ export const createListing = createAsyncThunk(
     try {
       const images = await uploadImagesToCloudinary(newListing.images || []);
       const response = await axios.post(
-        "/api/listings",
+        apiUrl("listings"),
         { ...newListing, images },
         { withCredentials: true }
       );
@@ -60,7 +61,7 @@ export const updateListing = createAsyncThunk(
   async (updatedListing, { rejectWithValue }) => {
     try {
       const { id, ...payload } = updatedListing;
-      const response = await axios.put(`/api/listings/${id}`, payload, {
+      const response = await axios.put(apiUrl(`listings/${id}`), payload, {
         withCredentials: true,
       });
       return response.data;
@@ -74,7 +75,7 @@ export const updateListing = createAsyncThunk(
 export const deleteListing = createAsyncThunk(
   "listing/deleteListing",
   async (id) => {
-    const response = await axios.delete(`/api/listings/${id}`);
+    const response = await axios.delete(apiUrl(`listings/${id}`));
     return response.data;
   }
 );
@@ -84,7 +85,7 @@ export const searchListings = createAsyncThunk(
   "listing/searchListings",
   async (searchParams) => {
     const queryString = new URLSearchParams(searchParams).toString();
-    const response = await axios.get(`/api/listings/search?${queryString}`);
+    const response = await axios.get(apiUrl(`listings/search?${queryString}`));
     return response.data;
   }
 );

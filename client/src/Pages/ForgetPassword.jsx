@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import VerifyCodePopup from "../components/User/VerifyCodePopup";
 import AuthShell from "../components/Auth/AuthShell";
+import { apiUrl } from "../utils/api";
 
 export default function ForgetPassword() {
   const dispatch = useDispatch();
@@ -25,7 +26,7 @@ export default function ForgetPassword() {
     setError("");
     setSuccessMessage("");
     try {
-      const response = await fetch("/api/reset/send-code", {
+      const response = await fetch(apiUrl("reset/send-code"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

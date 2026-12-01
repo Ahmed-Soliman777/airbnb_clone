@@ -1,14 +1,13 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-
-const API_URL = "http://localhost:3000/api";
+import { apiUrl } from "@/utils/api";
 
 // Fetch user's bookings/reservations
 export const fetchUserBookings = createAsyncThunk(
     "booking/fetchUserBookings",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`${API_URL}/booking/user`, {
+            const response = await axios.get(apiUrl("booking/user"), {
                 withCredentials: true
             });
             return response.data.data;
@@ -23,7 +22,7 @@ export const fetchBookingById = createAsyncThunk(
     "booking/fetchBookingById",
     async (bookingId, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`${API_URL}/booking/${bookingId}`, {
+            const response = await axios.get(apiUrl(`booking/${bookingId}`), {
                 withCredentials: true
             });
             return response.data.data;
@@ -38,7 +37,7 @@ export const createBooking = createAsyncThunk(
     "booking/createBooking",
     async (bookingData, { rejectWithValue }) => {
         try {
-            const response = await axios.post(`${API_URL}/booking`, bookingData, {
+            const response = await axios.post(apiUrl("booking"), bookingData, {
                 withCredentials: true
             });
             return response.data.data;
@@ -54,7 +53,7 @@ export const updateBookingStatus = createAsyncThunk(
     async ({ bookingId, status }, { rejectWithValue }) => {
         try {
             const response = await axios.patch(
-                `${API_URL}/booking/update/${bookingId}`,
+                apiUrl(`booking/update/${bookingId}`),
                 { status },
                 { withCredentials: true }
             );
@@ -70,7 +69,7 @@ export const cancelBooking = createAsyncThunk(
     "booking/cancelBooking",
     async (bookingId, { rejectWithValue }) => {
         try {
-            const response = await axios.delete(`${API_URL}/booking/${bookingId}`, {
+            const response = await axios.delete(apiUrl(`booking/${bookingId}`), {
                 withCredentials: true
             });
             return { bookingId, ...response.data };
@@ -83,7 +82,7 @@ export const fetchHostBookings = createAsyncThunk(
     "booking/fetchHostBookings",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`${API_URL}/bookings/host`, {
+            const response = await axios.get(apiUrl("bookings/host"), {
                 withCredentials: true
             });
             return response.data.data;
@@ -97,7 +96,7 @@ export const fetchListingBookedDates = createAsyncThunk(
     "booking/fetchListingBookedDates",
     async (listingId, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`${API_URL}/booking/dates/${listingId}`);
+            const response = await axios.get(apiUrl(`booking/dates/${listingId}`));
             return response.data.data;
         } catch (error) {
             return rejectWithValue(error.response?.data?.message || error.message);

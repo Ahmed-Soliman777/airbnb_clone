@@ -1,8 +1,7 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import axios from "axios";
 import { getCookie } from "@/utils/cookies";
-
-const API_URL = "http://localhost:3000/api";
+import { apiUrl } from "@/utils/api";
 
 // Handle Stripe checkout - creates booking and returns checkout URL
 export const handlePayment = createAsyncThunk(
@@ -10,7 +9,7 @@ export const handlePayment = createAsyncThunk(
   async (reservationData, { rejectWithValue }) => {
     try {
       const response = await axios.post(
-        `${API_URL}/checkout`,
+        apiUrl("checkout"),
         reservationData,
         { withCredentials: true }
       );
@@ -33,7 +32,7 @@ export const verifyPayment = createAsyncThunk(
     try {
       const token = getCookie('token');
       const response = await axios.get(
-        `${API_URL}/payment/verify/${sessionId}`,
+        apiUrl(`payment/verify/${sessionId}`),
         { headers: { Authorization: `Bearer ${token}` } }
       );
       return response.data;
@@ -49,7 +48,7 @@ export const fetchHostPayments = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const response = await axios.get(
-        `${API_URL}/payment/host`,
+        apiUrl("payment/host"),
         { withCredentials: true }
       );
       return response.data.data;

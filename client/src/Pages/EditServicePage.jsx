@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import axios from "axios";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import { apiUrl } from "@/utils/api";
 
 const serviceCategories = [
     "Photography",
@@ -75,7 +76,7 @@ export default function EditServicePage() {
             try {
                 setLoading(true);
 
-                const { data } = await axios.get(`/api/services/${id}`);
+                const { data } = await axios.get(apiUrl(`services/${id}`));
                 console.log(data.data);
                 setFormData({
                     title: data.data.title ?? "",
@@ -218,7 +219,7 @@ export default function EditServicePage() {
 
         try {
             const images = await uploadImagesToCloudinary(newImages);
-            await axios.put(`/api/services/${id}`, {
+            await axios.put(apiUrl(`services/${id}`), {
                 title: formData.title,
                 description: formData.description,
                 serviceCategory: formData.serviceCategory,

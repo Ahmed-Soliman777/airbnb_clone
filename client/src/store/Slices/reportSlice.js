@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
+import { apiUrl } from "@/utils/api";
 
 // Create report
 export const reportListing = createAsyncThunk(
@@ -10,7 +9,7 @@ export const reportListing = createAsyncThunk(
     try {
       const token = localStorage.getItem("token");
       const response = await axios.post(
-        `${API_URL}/api/reports`,
+        apiUrl("reports"),
         {
           listingId,
           reason,
@@ -37,7 +36,7 @@ export const getUserReports = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const token = localStorage.getItem("token");
-      const response = await axios.get(`${API_URL}/api/reports/user`, {
+      const response = await axios.get(apiUrl("reports/user"), {
         headers: {
           Authorization: `Bearer ${token}`,
         },

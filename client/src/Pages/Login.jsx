@@ -5,6 +5,7 @@ import { useLocation, useNavigate, Link } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import AuthShell from "../components/Auth/AuthShell";
 import { setProfile } from "../store/Slices/authslice";
+import { apiUrl } from "../utils/api";
 
 export default function Login() {
   const dispatch = useDispatch();
@@ -24,7 +25,7 @@ export default function Login() {
     setLoading(true);
     setError("");
     try {
-      const response = await fetch("/api/login", {
+      const response = await fetch(apiUrl("login"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

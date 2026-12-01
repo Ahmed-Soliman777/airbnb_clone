@@ -5,6 +5,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import FiltersPopup from "../components/Search/FiltersPopup";
 import ListingCard from "../components/Listing/ListingCard";
 import { Skeleton } from "@/components/ui/skeleton";
+import { apiUrl } from "@/utils/api";
 
 export default function ListingSearch() {
   const [searchParams] = useSearchParams();
@@ -49,7 +50,7 @@ export default function ListingSearch() {
     try {
       // Build query string from search params
       const queryString = searchParams.toString();
-      const response = await axios.get(`/api/listings/search?${queryString}`);
+      const response = await axios.get(apiUrl(`listings/search?${queryString}`));
 
       setListings(response.data.items || []);
       setTotalResults(response.data.search_metadata?.total_results || 0);

@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthShell from "../components/Auth/AuthShell";
+import { apiUrl } from "../utils/api";
 
 const registerSchema = z
   .object({
@@ -72,7 +73,7 @@ const RegisterPage = () => {
 
     setLoading(true);
     try {
-      const response = await fetch("/api/register", {
+      const response = await fetch(apiUrl("register"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

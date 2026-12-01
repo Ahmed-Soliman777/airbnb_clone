@@ -1,4 +1,5 @@
 import axios from "axios";
+import { apiUrl } from "./api";
 
 const SUPPORTED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -13,7 +14,7 @@ export const uploadImageToCloudinary = async (file) => {
 
   try {
     const { data: uploadParams } = await axios.post(
-      "/api/uploads/signature",
+      apiUrl("uploads/signature"),
       {},
       { withCredentials: true }
     );

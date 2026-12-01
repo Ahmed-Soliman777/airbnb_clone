@@ -1,15 +1,14 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
+import { apiUrl } from "@/utils/api";
 // import { getCookie } from "@/utils/cookies";
-
-const API_URL = "http://localhost:3000/api";
 
 // Fetch all conversations
 export const fetchConversations = createAsyncThunk(
     "messages/fetchConversations",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`${API_URL}/messages/conversations`, {
+            const response = await axios.get(apiUrl("messages/conversations"), {
                 withCredentials: true,
             });
             return response.data.data;
@@ -25,7 +24,7 @@ export const fetchMessages = createAsyncThunk(
     async (conversationId, { rejectWithValue }) => {
         try {
             const response = await axios.get(
-                `${API_URL}/messages/conversations/${conversationId}`,
+                apiUrl(`messages/conversations/${conversationId}`),
                 { withCredentials: true }
             );
             return response.data.data;
@@ -41,7 +40,7 @@ export const sendMessage = createAsyncThunk(
     async ({ conversationId, content }, { rejectWithValue }) => {
         try {
             const response = await axios.post(
-                `${API_URL}/messages/send`,
+                apiUrl("messages/send"),
                 { conversationId, content },
                 { withCredentials: true }
             );
@@ -57,7 +56,7 @@ export const updateMessage = createAsyncThunk(
     async ({ messageId, content }, { rejectWithValue }) => {
         try {
             const response = await axios.put(
-                `${API_URL}/messages/${messageId}`,
+                apiUrl(`messages/${messageId}`),
                 { content },
                 { withCredentials: true }
             );
@@ -73,7 +72,7 @@ export const deleteMessage = createAsyncThunk(
     async (messageId, { rejectWithValue }) => {
         try {
             const response = await axios.delete(
-                `${API_URL}/messages/${messageId}`,
+                apiUrl(`messages/${messageId}`),
                 { withCredentials: true }
             );
             return response.data.data;
@@ -88,7 +87,7 @@ export const deleteConversation = createAsyncThunk(
     async (conversationId, { rejectWithValue }) => {
         try {
             const response = await axios.delete(
-                `${API_URL}/messages/conversations/${conversationId}`,
+                apiUrl(`messages/conversations/${conversationId}`),
                 { withCredentials: true }
             );
             return response.data.data;
@@ -104,7 +103,7 @@ export const getOrCreateConversation = createAsyncThunk(
     async (recipientId, { rejectWithValue }) => {
         try {
             const response = await axios.post(
-                `${API_URL}/messages/conversations`,
+                apiUrl("messages/conversations"),
                 { recipientId },
                 { withCredentials: true },
             );
@@ -120,7 +119,7 @@ export const fetchUnreadCount = createAsyncThunk(
     "messages/fetchUnreadCount",
     async (_, { rejectWithValue }) => {
         try {
-            const response = await axios.get(`${API_URL}/messages/unread-count`, {
+            const response = await axios.get(apiUrl("messages/unread-count"), {
                 withCredentials: true
             });
             return response.data.data;
