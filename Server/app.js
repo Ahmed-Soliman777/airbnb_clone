@@ -35,7 +35,7 @@ const port = process.env.PORT;
 //CORS configuration
 app.use(
   cors({
-    origin: [process.env.CLIENT_URL_1, process.env.CLIENT_URL_2], // frontend origin
+    origin: [process.env.CLIENT_URL_1, process.env.CLIENT_URL_2,, process.env.CLIENT_URL_3], // frontend origin
     credentials: true, // allow cookies
   })
 );
